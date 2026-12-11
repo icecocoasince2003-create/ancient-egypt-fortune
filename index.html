@@ -4,705 +4,699 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>古代エジプト占い ― ヘカの書</title>
-<style>
-  :root {
-    --bg: #0b1026;
-    --panel: #141b3c;
-    --panel2: #1c2550;
-    --gold: #e2b84a;
-    --gold-soft: #f3dc9a;
-    --text: #f1ead8;
-    --muted: #a9a58f;
-    --turq: #3fc1b0;
-    --red: #d9694f;
-    --glyph: "Noto Sans Egyptian Hieroglyphs", "Segoe UI Historic", "Apple Symbols", sans-serif;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
-    color: var(--text);
-    background:
-      radial-gradient(circle at 50% -10%, rgba(226,184,74,.22), transparent 55%),
-      linear-gradient(180deg, #0b1026 0%, #131a3d 60%, #2a1d1a 100%);
-    background-attachment: fixed;
-    line-height: 1.8;
-  }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 32px 18px 64px; }
-  header { text-align: center; margin-bottom: 24px; }
-  header .sun { font-family: var(--glyph); font-size: 44px; color: var(--gold); letter-spacing: .3em; }
-  h1 { margin: 4px 0 0; font-size: 30px; letter-spacing: .18em; color: var(--gold-soft); }
-  header p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
-  .card {
-    background: linear-gradient(180deg, var(--panel), var(--panel2));
-    border: 1px solid rgba(226,184,74,.45);
-    border-radius: 14px;
-    padding: 24px 22px;
-    margin-bottom: 18px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.35);
-  }
-  .card h2 {
-    margin: 0 0 12px; font-size: 18px; color: var(--gold);
-    letter-spacing: .12em; border-bottom: 1px solid rgba(226,184,74,.3); padding-bottom: 8px;
-  }
-  .card h2 .g { font-family: var(--glyph); margin-right: 8px; font-size: 22px; }
-  .screen { display: none; }
-  .screen.active { display: block; animation: fade .5s ease; }
-  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  label { display: block; font-size: 14px; color: var(--gold-soft); margin: 14px 0 6px; }
-  input[type=text], input[type=date] {
-    width: 100%; padding: 12px; font-size: 16px; font-family: inherit;
-    color: var(--text); background: #0d1330;
-    border: 1px solid rgba(226,184,74,.4); border-radius: 8px; color-scheme: dark;
-  }
-  input:focus-visible, button:focus-visible { outline: 2px solid var(--turq); outline-offset: 2px; }
-  .modes { border: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .modes legend { font-size: 14px; color: var(--gold-soft); padding: 0; margin-bottom: 6px; }
-  .modes label { margin: 0; cursor: pointer; }
-  .modes input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .modes span {
-    display: block; text-align: center; padding: 10px 4px; border-radius: 8px; background: #0d1330;
-    border: 1px solid rgba(226,184,74,.35); color: var(--muted); font-size: 12px; line-height: 1.5;
-  }
-  .modes strong { display: block; font-size: 16px; color: var(--text); }
-  .modes input:checked + span { border-color: var(--gold); background: #2a2a55; color: var(--gold-soft); }
-  .modes input:checked + span strong { color: var(--gold-soft); }
-  .modes input:focus-visible + span { outline: 2px solid var(--turq); outline-offset: 2px; }
-  .reading dt { margin-top: 14px; }
-  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
-  .err { color: var(--red); font-size: 13px; min-height: 1.4em; margin-top: 8px; }
-  button {
-    font-family: inherit; cursor: pointer; border-radius: 10px; font-size: 16px;
-    transition: transform .12s, background .2s, border-color .2s;
-  }
-  .btn {
-    display: block; width: 100%; padding: 14px; margin-top: 16px;
-    background: linear-gradient(180deg, #f0cd6b, #c9982f); color: #2a1c05;
-    border: none; font-weight: 700; letter-spacing: .15em;
-  }
-  .btn:hover { transform: translateY(-1px); }
-  .btn.ghost { background: transparent; color: var(--gold-soft); border: 1px solid rgba(226,184,74,.5); font-weight: 400; }
-  .progress { height: 6px; background: #0d1330; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
-  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--turq), var(--gold)); transition: width .3s; }
-  .qnum { color: var(--muted); font-size: 13px; letter-spacing: .1em; }
-  .qtext { font-size: 19px; margin: 6px 0 16px; }
-  .choice {
-    display: block; width: 100%; text-align: left; padding: 16px; margin-bottom: 12px;
-    background: #0d1330; color: var(--text); border: 1px solid rgba(226,184,74,.35); line-height: 1.6;
-  }
-  .choice:hover { border-color: var(--gold); background: #18204a; }
-  .back { background: none; border: none; color: var(--muted); font-size: 13px; padding: 6px 0; }
-
-  /* 心臓の計量 */
-  .scale { position: relative; height: 190px; margin: 10px auto 0; width: 280px; }
-  .scale .post { position: absolute; left: 50%; top: 30px; width: 4px; height: 150px; margin-left: -2px; background: var(--gold); }
-  .scale .beam {
-    position: absolute; left: 20px; right: 20px; top: 30px; height: 4px; background: var(--gold);
-    transform-origin: 50% 50%; animation: weigh 2.8s ease-in-out forwards;
-  }
-  .scale .pan { position: absolute; top: 4px; width: 70px; text-align: center; font-family: var(--glyph); font-size: 46px; line-height: 1.4; color: var(--gold-soft); border-top: 2px solid var(--gold); margin-top: 34px; }
-  .scale .pan.l { left: -35px; } .scale .pan.r { right: -35px; }
-  @keyframes weigh {
-    0% { transform: rotate(0); } 20% { transform: rotate(-12deg); } 45% { transform: rotate(9deg); }
-    65% { transform: rotate(-5deg); } 82% { transform: rotate(2deg); } 100% { transform: rotate(0); }
-  }
-  .weighmsg { text-align: center; color: var(--gold-soft); letter-spacing: .1em; }
-
-  /* 結果 */
-  .hero { text-align: center; }
-  .hero .type { color: var(--turq); letter-spacing: .3em; font-size: 14px; }
-  .hero .god { font-size: 34px; color: var(--gold-soft); margin: 2px 0; letter-spacing: .1em; }
-  .hero .title { color: var(--muted); font-size: 14px; }
-  .hero .big { font-family: var(--glyph); font-size: 84px; color: var(--gold); line-height: 1.2; }
-  .cartouche {
-    display: inline-block; border: 3px solid var(--gold); border-radius: 40px; padding: 8px 24px;
-    font-family: var(--glyph); font-size: 38px; color: var(--gold-soft); position: relative; margin: 8px 14px 4px 0;
-    line-height: 1.4; max-width: 100%; word-break: break-all;
-  }
-  .cartouche::after { content: ""; position: absolute; right: -11px; top: 12%; height: 76%; width: 4px; background: var(--gold); }
-  .center { text-align: center; }
-  .axis { margin: 12px 0; }
-  .axis .lab { display: flex; justify-content: space-between; font-size: 13px; }
-  .axis .lab .on { color: var(--gold-soft); font-weight: 700; }
-  .axis .lab span { color: var(--muted); }
-  .axis .bar { height: 8px; background: #0d1330; border-radius: 4px; overflow: hidden; display: flex; }
-  .axis .bar i { background: var(--gold); } .axis .bar b { background: var(--turq); opacity: .55; }
-  dl { margin: 0; } dt { color: var(--gold-soft); font-size: 14px; margin-top: 10px; } dd { margin: 0; }
-  .spell { font-size: 18px; text-align: center; color: var(--gold-soft); padding: 14px; border: 1px dashed rgba(226,184,74,.5); border-radius: 10px; margin: 8px 0; }
-  .amulet { display: flex; gap: 16px; align-items: center; }
-  .amulet .ico { font-family: var(--glyph); font-size: 64px; color: var(--gold); min-width: 76px; text-align: center; line-height: 1.2; }
-  .day { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
-  .day div { text-align: center; padding: 10px 4px; border-radius: 8px; background: #0d1330; font-size: 13px; color: var(--muted); }
-  .day strong { display: block; font-size: 20px; }
-  .day .good strong { color: var(--turq); } .day .bad strong { color: var(--red); }
-  .note { font-size: 12px; color: var(--muted); }
-  footer { text-align: center; font-size: 11px; color: var(--muted); margin-top: 24px; line-height: 1.7; }
-  @media (max-width: 480px) { h1 { font-size: 24px; } .hero .god { font-size: 28px; } .cartouche { font-size: 30px; } }
-  @media (prefers-reduced-motion: reduce) { .scale .beam, .screen.active { animation-duration: .01s; } }
-</style>
+<meta name="description" content="16タイプ診断と古代エジプトの魔術を組み合わせた占い。守護神診断、今日の星暦、オストラコン神託、冥界十二時の占い、相性占い、夢占い、護符づくり。">
+<link rel="preload" href="fonts/NotoSansEgyptianHieroglyphs-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<!-- サブ画面用の常時クイック切替バー -->
+<nav class="quick-nav" id="quickNav" aria-label="占いの切り替え" hidden>
+  <div class="quick-nav-inner" id="quickNavInner">
+    <button type="button" data-nav="s-home"><span class="g" data-g="ankh" aria-hidden="true"></span>目次</button>
+    <button type="button" data-nav="s-start" id="qNavDiag"><span class="g" data-g="feather" aria-hidden="true"></span>診断</button>
+    <button type="button" data-nav="s-daily"><span class="g" data-g="star" aria-hidden="true"></span>星暦</button>
+    <button type="button" data-nav="s-oracle"><span class="g" data-g="boat" aria-hidden="true"></span>神託</button>
+    <button type="button" data-nav="s-duat"><span class="g" data-g="horizon" aria-hidden="true"></span>冥界</button>
+    <button type="button" data-nav="s-compat"><span class="g" data-g="shen" aria-hidden="true"></span>相性</button>
+    <button type="button" data-nav="s-dream"><span class="g" data-g="moon" aria-hidden="true"></span>夢</button>
+    <button type="button" data-nav="s-talisman"><span class="g" data-g="tyet" aria-hidden="true"></span>護符</button>
+    <button type="button" data-nav="s-gods"><span class="g" data-g="thoth" aria-hidden="true"></span>図鑑</button>
+  </div>
+</nav>
+
 <div class="wrap">
-  <header>
-    <div class="sun" aria-hidden="true" id="headGlyph"></div>
-    <h1>古代エジプト占い</h1>
-    <p>ヘカ（魔術）の書 ― 神々の問いがあなたの守護神を呼び覚ます</p>
+  <header id="siteHeader">
+    <button id="soundBtn" type="button" aria-pressed="false" aria-label="効果音の切り替え">音 OFF</button>
+    <button class="brand-btn" id="homeBrandBtn" type="button" aria-label="目次へ戻る">
+      <div class="sun g" aria-hidden="true" data-g="wedjat sun wedjat"></div>
+      <h1>古代エジプト占い</h1>
+      <p class="tagline">ヘカ（魔術）の書 ― 神々の問いがあなたの守護神を呼び覚ます</p>
+    </button>
   </header>
 
-  <!-- 開始 -->
-  <section class="screen active" id="s-start">
+  <!-- 目次 -->
+  <section class="screen active" id="s-home">
+    <!-- 今日の古代エジプト暦ティッカー -->
+    <button class="today-ticker" id="homeTodayBar" type="button" data-go="s-daily">
+      <span class="ticker-ico g" id="homeTickerGlyph" aria-hidden="true"></span>
+      <span class="ticker-body">
+        <strong id="homeTickerDate">今日の星暦を読み込み中…</strong>
+        <small id="homeTickerMeta"></small>
+      </span>
+      <span class="ticker-arrow" aria-hidden="true">→</span>
+    </button>
+
+    <!-- 保存済みプロフィールバナー -->
+    <div class="card dark saved-banner" id="savedBanner" hidden>
+      <div class="saved-head">
+        <div class="medal sm"><span class="g" id="savedBig" aria-hidden="true"></span></div>
+        <div class="saved-info">
+          <div class="saved-kicker">保存された魂の記録</div>
+          <strong id="savedTitle"></strong>
+          <div class="saved-slots" id="savedSub"></div>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn" type="button" id="resumeResultBtn">魂の書を見る</button>
+        <button class="btn ghost" type="button" data-go="s-daily">今日の星暦を見る</button>
+      </div>
+      <div class="saved-foot">
+        <button class="text-link" type="button" id="clearProfileBtn">この端末の記録を消す</button>
+      </div>
+    </div>
+
+    <div class="menu">
+      <button class="main" type="button" data-go="s-start">
+        <span class="ico g" aria-hidden="true" data-g="feather"></span>
+        <span class="menu-text">
+          <span class="menu-badge main-badge">メイン診断</span>
+          <strong>守護神診断</strong>
+          <small>問いに答えて、16柱の神々からあなたの守護神と「魂の五要素」を読み解きます。PNGカード保存・相性招待つき。</small>
+        </span>
+      </button>
+      <button type="button" data-go="s-daily">
+        <span class="menu-top">
+          <span class="ico g" aria-hidden="true" data-g="star"></span>
+          <span class="menu-badge">毎日</span>
+        </span>
+        <strong>今日の星暦</strong>
+        <small>古代エジプト暦の今日と、朝・昼・夕の吉凶・祭日。</small>
+      </button>
+      <button type="button" data-go="s-oracle">
+        <span class="menu-top">
+          <span class="ico g" aria-hidden="true" data-g="boat"></span>
+          <span class="menu-badge">二択・可否</span>
+        </span>
+        <strong>オストラコン神託</strong>
+        <small>陶片に問いを記し、神々の聖船の進退で占います。</small>
+      </button>
+      <button type="button" data-go="s-duat">
+        <span class="menu-top">
+          <span class="ico g" aria-hidden="true" data-g="horizon"></span>
+          <span class="menu-badge">おみくじ</span>
+        </span>
+        <strong>冥界十二時の占い</strong>
+        <small>セネトの投げ棒を振り、夜の十二の門から導きを引く。</small>
+      </button>
+      <button type="button" data-go="s-compat">
+        <span class="menu-top">
+          <span class="ico g" aria-hidden="true" data-g="shen"></span>
+          <span class="menu-badge">二人で</span>
+        </span>
+        <strong>相性占い</strong>
+        <small>二人の守護神の、神話での間柄と四軸から占います。</small>
+      </button>
+      <button type="button" data-go="s-dream">
+        <span class="menu-top">
+          <span class="ico g" aria-hidden="true" data-g="moon"></span>
+          <span class="menu-badge">32項目</span>
+        </span>
+        <strong>夢占い</strong>
+        <small>三千年前の「夢の書」の検索と、悪夢祓いの儀式。</small>
+      </button>
+      <button type="button" data-go="s-talisman">
+        <span class="menu-top">
+          <span class="ico g" aria-hidden="true" data-g="tyet"></span>
+          <span class="menu-badge">画像保存</span>
+        </span>
+        <strong>護符づくり</strong>
+        <small>願いを選び、名を刻んだ自分だけの護符をPNG保存。</small>
+      </button>
+      <button class="main compact" type="button" data-go="s-gods">
+        <span class="ico g" aria-hidden="true" data-g="thoth"></span>
+        <span class="menu-text">
+          <strong>神々の図鑑 <span class="menu-badge inline">全16柱</span></strong>
+          <small>役割・象徴・信仰の中心地・影の兆し・神話でのつながり。</small>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 診断：開始 -->
+  <section class="screen" id="s-start">
     <div class="card">
       <h2><span class="g" data-g="ankh"></span>真の名（レン）を告げよ</h2>
       <p>古代エジプトでは、名前「レン」は魂の一部であり、名を記すことはその者に力を与える魔術でした。あなたの名と生まれた日を教えてください。</p>
       <label for="name">名前（ひらがな・カタカナ・ローマ字）</label>
       <input type="text" id="name" maxlength="20" placeholder="例：はなこ / Hanako" autocomplete="off">
-      <div class="hint">ヒエログリフに変換してカルトゥーシュ（王名枠）に刻みます。</div>
+      <div class="live-preview" id="liveCartBox" hidden>
+        <div class="live-preview-label">リアルタイム・カルトゥーシュ</div>
+        <div class="cartouche sm g" id="liveCartGlyphs"></div>
+        <div class="note" id="liveCartRoman"></div>
+      </div>
+      <div class="hint" id="nameHint">ヒエログリフに変換してカルトゥーシュ（王名枠）に刻みます。</div>
+
       <label for="birth">生年月日</label>
       <input type="date" id="birth" min="1900-01-01">
-      <fieldset class="modes">
+      <div class="live-birth" id="liveBirthBox" hidden></div>
+
+      <fieldset class="pills">
         <legend>占いの深さ</legend>
         <label><input type="radio" name="mode" value="12" checked><span><strong>簡易</strong>12問・約2分</span></label>
         <label><input type="radio" name="mode" value="20"><span><strong>標準</strong>20問・約4分</span></label>
         <label><input type="radio" name="mode" value="28"><span><strong>詳細</strong>28問・約6分</span></label>
       </fieldset>
-      <div class="hint">問いが多いほど四つの軸の傾きが細かく量られ、標準・詳細では軸ごとの読み解きが加わります。</div>
+      <div class="hint">問いが多いほど、四つの軸の傾きが細かく量られます。結果はこの端末に保存され、毎日の星暦にも使えます。</div>
       <div class="err" id="err" role="alert"></div>
-      <button class="btn" id="startBtn">審判の間へ進む</button>
+      <button class="btn" type="button" id="startBtn">審判の間へ進む</button>
     </div>
   </section>
 
-  <!-- 質問 -->
+  <!-- 診断：質問 -->
   <section class="screen" id="s-quiz">
     <div class="card">
+      <div class="quiz-top">
+        <div class="qnum" id="qnum"></div>
+        <button class="quit-link" type="button" id="quitQuizBtn">中断して目次へ</button>
+      </div>
       <div class="progress"><i id="prog"></i></div>
-      <div class="qnum" id="qnum"></div>
-      <div class="qtext" id="qtext"></div>
-      <button class="choice" id="ca"></button>
-      <button class="choice" id="cb"></button>
-      <button class="back" id="backBtn">← 前の問いに戻る</button>
+      <div class="q-body" id="qBody">
+        <div class="qtext" id="qtext"></div>
+        <div class="st a"><span class="tag">A</span><span id="qa"></span></div>
+        <div class="st b"><span class="tag">B</span><span id="qb"></span></div>
+        <div class="scale5" id="scale5" role="group" aria-label="どちらに近いかを五段階で選ぶ">
+          <button type="button" data-v="2" aria-label="Aにとても近い"><span>A強</span></button>
+          <button type="button" data-v="1" aria-label="ややAに近い"><span>A</span></button>
+          <button type="button" data-v="0" aria-label="どちらとも言えない"><span>中</span></button>
+          <button type="button" data-v="-1" aria-label="ややBに近い"><span>B</span></button>
+          <button type="button" data-v="-2" aria-label="Bにとても近い"><span>B強</span></button>
+        </div>
+        <div class="scale-lab" aria-hidden="true"><span>Aにとても近い</span><span>どちらとも</span><span>Bにとても近い</span></div>
+      </div>
+      <div class="quiz-foot">
+        <button class="back" type="button" id="backBtn">← 前の問いに戻る</button>
+        <span class="kbd-hint" aria-hidden="true">キー 1〜5 で選択 ／ ← で戻る</span>
+      </div>
     </div>
   </section>
 
-  <!-- 計量 -->
+  <!-- 診断：計量（本格SVG天秤・インタラクティブ） -->
   <section class="screen" id="s-weigh">
     <div class="card">
-      <h2><span class="g" data-g="feather"></span>心臓の計量</h2>
-      <div class="scale" aria-hidden="true">
-        <div class="post"></div>
-        <div class="beam" id="beam">
-          <div class="pan l" data-g="heart"></div>
-          <div class="pan r" data-g="feather"></div>
-        </div>
+      <h2><span class="g" data-g="feather"></span>二柱のマアトの間 ― 心臓の計量</h2>
+      <div class="scale-svg-wrap waiting" id="scaleWrap" aria-hidden="true">
+        <svg id="weighSvg" viewBox="0 0 320 220" width="320" height="220" role="presentation">
+          <defs>
+            <linearGradient id="bronzeGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#694c1f"/>
+              <stop offset="50%" stop-color="#c99a3b"/>
+              <stop offset="100%" stop-color="#5c4119"/>
+            </linearGradient>
+            <linearGradient id="panGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e2b84a"/>
+              <stop offset="100%" stop-color="#9c721f"/>
+            </linearGradient>
+          </defs>
+          <!-- 台座と支柱 -->
+          <path d="M116 206 L204 206 L194 194 L126 194 Z" fill="url(#bronzeGrad)" stroke="#2c1f0e" stroke-width="1.5"/>
+          <rect x="155" y="42" width="10" height="154" rx="2" fill="url(#bronzeGrad)" stroke="#2c1f0e" stroke-width="1.4"/>
+          <!-- 支柱の平衡目印 -->
+          <polygon points="160,114 155,123 165,123" fill="#9c2f1b"/>
+          <!-- 頂上のマアトの装飾 -->
+          <circle cx="160" cy="36" r="10" fill="#16204a" stroke="#e2b84a" stroke-width="2.5"/>
+          <circle cx="160" cy="36" r="3.5" fill="#f3dc9a"/>
+
+          <!-- 揺れる天秤の梁グループ -->
+          <g class="svg-beam" id="beam">
+            <!-- 平衡指針 -->
+            <line x1="160" y1="44" x2="160" y2="108" stroke="#9c2f1b" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="160" cy="108" r="3" fill="#9c2f1b"/>
+            <!-- 梁本体 -->
+            <path d="M52 44 Q160 36 268 44 Q160 49 52 44 Z" fill="url(#bronzeGrad)" stroke="#2c1f0e" stroke-width="1.4"/>
+            <circle cx="54" cy="44" r="4.5" fill="#e2b84a" stroke="#2c1f0e" stroke-width="1.2"/>
+            <circle cx="266" cy="44" r="4.5" fill="#e2b84a" stroke="#2c1f0e" stroke-width="1.2"/>
+
+            <!-- 左の皿（心臓・重力で垂直を保つ） -->
+            <g class="svg-pan svg-pan-l">
+              <line x1="54" y1="48" x2="26" y2="132" stroke="#6a5026" stroke-width="1.5"/>
+              <line x1="54" y1="48" x2="54" y2="134" stroke="#6a5026" stroke-width="1.2" opacity="0.65"/>
+              <line x1="54" y1="48" x2="82" y2="132" stroke="#6a5026" stroke-width="1.5"/>
+              <path d="M22 132 Q54 152 86 132 Z" fill="url(#panGrad)" stroke="#2c1f0e" stroke-width="1.5"/>
+              <text x="54" y="124" text-anchor="middle" class="g svg-heart-glyph" id="svgHeartGlyph"></text>
+            </g>
+
+            <!-- 右の皿（マアトの羽根・重力で垂直を保つ） -->
+            <g class="svg-pan svg-pan-r">
+              <line x1="266" y1="48" x2="238" y2="132" stroke="#6a5026" stroke-width="1.5"/>
+              <line x1="266" y1="48" x2="266" y2="134" stroke="#6a5026" stroke-width="1.2" opacity="0.65"/>
+              <line x1="266" y1="48" x2="294" y2="132" stroke="#6a5026" stroke-width="1.5"/>
+              <path d="M234 132 Q266 152 298 132 Z" fill="url(#panGrad)" stroke="#2c1f0e" stroke-width="1.5"/>
+              <text x="266" y="124" text-anchor="middle" class="g svg-feather-glyph" id="svgFeatherGlyph"></text>
+            </g>
+          </g>
+        </svg>
       </div>
-      <p class="weighmsg">アヌビスがあなたの心臓を、マアトの羽根と秤にかけています…</p>
+      <div class="judges g" aria-hidden="true">
+        <span><span data-g="anubis"></span><small>秤を調えるアヌビス</small></span>
+        <span><span data-g="thoth"></span><small>記録するトト</small></span>
+      </div>
+      <p class="weighmsg" id="weighMsg">あなたの心臓（イブ）を、マアトの羽根と向かい合う皿に載せてください。</p>
+      <p class="weigh-quote" id="weighQuote" hidden></p>
+      <div id="weighAction">
+        <button class="btn weigh-btn" type="button" id="weighHoldBtn">
+          <span class="weigh-fill" id="weighFill"></span>
+          <span class="weigh-label" id="weighBtnLabel">心臓を天秤に載せる（長押し または タップ）</span>
+        </button>
+        <p class="hint center">押し続けると心臓が静かに皿へ降ります。タップだけでも計量が始まります。</p>
+      </div>
     </div>
   </section>
 
-  <!-- 結果 -->
+  <!-- 診断：結果（魂の五要素） -->
   <section class="screen" id="s-result">
-    <div class="card hero">
+    <div class="card dark hero">
       <div class="type" id="rType"></div>
-      <div class="big" id="rBig" aria-hidden="true"></div>
+      <div class="medal"><span class="g" id="rBig" aria-hidden="true"></span></div>
       <div class="god" id="rGod"></div>
       <div class="title" id="rTitle"></div>
+      <div class="soul-nav" id="soulNav" aria-label="魂の五要素"></div>
+      <p class="hero-note">古代エジプトでは人の魂は「バー・イブ・レン・カー・シュト」など複数の要素から成ると考えられました。あなたの魂の書を五つの章で読み解きます。</p>
     </div>
 
-    <div class="card">
-      <h2><span class="g" data-g="sun"></span>あなたの魂のかたち</h2>
+    <!-- ① バー -->
+    <div class="card" id="soul-ba">
+      <div class="soul-tag"><span class="g" data-g="ba"></span>第一の魂：バー（魂の飛翔・個性）</div>
+      <h2><span class="g" data-g="sun"></span>守護神が授けるかたち</h2>
       <p id="rDesc"></p>
-      <div id="rAxes"></div>
       <dl>
         <dt>授かった力</dt><dd id="rStrength"></dd>
-        <dt>気をつけること</dt><dd id="rCaution"></dd>
-        <dt>相性のよい守護神</dt><dd id="rMatch"></dd>
       </dl>
+      <div class="sub-box" id="rSubCard">
+        <h3><span class="g" data-g="moon"></span> 傍らに立つ副守護神</h3>
+        <div class="row">
+          <div class="medal sm"><span class="g" id="rSubBig" aria-hidden="true"></span></div>
+          <div><strong id="rSubName"></strong><div id="rSubDesc"></div></div>
+        </div>
+      </div>
     </div>
 
-    <div class="card" id="rDetailCard">
+    <!-- ② イブ -->
+    <div class="card" id="soul-ib">
+      <div class="soul-tag"><span class="g" data-g="heart"></span>第二の魂：イブ（心臓・天秤の傾き）</div>
       <h2><span class="g" data-g="feather"></span>四つの軸の読み解き</h2>
-      <dl class="reading" id="rDetail"></dl>
+      <div id="rAxes"></div>
+      <dl id="rDetail"></dl>
     </div>
 
-    <div class="card">
+    <!-- ③ レン -->
+    <div class="card" id="soul-ren">
+      <div class="soul-tag"><span class="g" data-g="ren"></span>第三の魂：レン（真の名）</div>
       <h2><span class="g" data-g="shen"></span>真の名のカルトゥーシュ</h2>
       <div class="center">
-        <div class="cartouche" id="rCart"></div>
+        <div class="cartouche g" id="rCart"></div>
         <div class="note" id="rRoman"></div>
       </div>
+      <div class="glyph-breakdown" id="rCartBreakdown"></div>
       <p class="note">王の名を囲んだ楕円の枠「カルトゥーシュ」は、名の持ち主を永遠に守る結界とされました。一文字ずつ音を表す単子音文字に置き換えています。</p>
     </div>
 
-    <div class="card">
+    <!-- ④ カー -->
+    <div class="card" id="soul-ka">
+      <div class="soul-tag"><span class="g" data-g="ka"></span>第四の魂：カー（生命力・生まれの星と守り）</div>
+      <h2><span class="g" data-g="star"></span>生まれの暦と星</h2>
+      <p><strong id="rCal"></strong></p>
+      <p id="rCalFact" class="note"></p>
+      <p id="rCalLuck"></p>
+      <p class="note">古代エジプトの一年は、シリウス星が夜明けに現れる頃に始まり、30日の月が12か月と年末の5日でできていました。夜空は10日ごとに入れ替わる36の星（デカン）で区切られました。ここでは新年を7月19日に固定して数えています。</p>
+
+      <hr class="sep">
       <h2><span class="g" data-g="wedjat"></span>あなたの護符（アミュレット）</h2>
-      <div class="amulet">
-        <div class="ico" id="rAmIco" aria-hidden="true"></div>
+      <div class="row">
+        <div class="ico g" id="rAmIco" aria-hidden="true"></div>
         <div><strong id="rAmName"></strong><div id="rAmDesc"></div></div>
       </div>
-    </div>
 
-    <div class="card">
+      <hr class="sep">
       <h2><span class="g" data-g="was"></span>力ある言葉（ヘカの呪文）</h2>
       <p class="note">ヘカは「言葉にしたことが現実になる」力。声に出して唱えることが魔術の基本でした。</p>
       <div class="spell" id="rSpell"></div>
     </div>
 
-    <div class="card">
-      <h2><span class="g" data-g="djed"></span>生まれの季節</h2>
-      <p><strong id="rSeason"></strong></p>
-      <p id="rSeasonDesc"></p>
+    <!-- ⑤ シュト -->
+    <div class="card" id="soul-sheut">
+      <div class="soul-tag"><span class="g" data-g="sheut"></span>第五の魂：シュト（影・試練と成長の鍵）</div>
+      <h2><span class="g" data-g="night"></span>あなたの影と向き合う</h2>
+      <p class="note">古代エジプトでは、影（シュト）もまた魂に欠かせない一部と考えられました。光が強いほど影も濃くなります。</p>
+      <dl>
+        <dt>影が濃くなるとき</dt><dd id="rShadow"></dd>
+        <dt>気をつけること</dt><dd id="rCaution"></dd>
+        <dt>響き合う守護神</dt><dd id="rMatch"></dd>
+      </dl>
     </div>
 
+    <!-- 本日の吉凶暦 -->
     <div class="card">
       <h2><span class="g" data-g="scarab"></span>本日の吉凶暦</h2>
       <p class="note" id="rToday"></p>
       <div class="day" id="rDay"></div>
       <p id="rOracle"></p>
-      <p class="note">古代エジプトには一日を三つに分けて吉凶を記した暦（通称カイロ暦）がありました。その形式にならった日替わりのお告げです。</p>
+      <p class="note">古代エジプトには一日を三つに分けて吉凶を記した暦がありました。毎日の運勢は「今日の星暦」からいつでも見られます。</p>
     </div>
 
-    <button class="btn" id="copyBtn">結果をコピーする</button>
-    <button class="btn ghost" id="retryBtn">もう一度占う</button>
+    <!-- 保存・共有ドック -->
+    <div class="card dark action-dock">
+      <div class="dock-head">魂の記録を保存・共有する</div>
+      <button class="btn" type="button" id="saveGodImgBtn">守護神カードを見る・保存（PNG）</button>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="inviteCompatBtn">相性招待リンクをコピー</button>
+        <button class="btn ghost" type="button" id="copyBtn">テキストでコピー</button>
+      </div>
+      <div class="share-msg" id="resultShareMsg" aria-live="polite"></div>
+      <hr class="dock-sep">
+      <div class="btnrow">
+        <button class="btn ghost" type="button" data-go="s-compat">相性を占う</button>
+        <button class="btn ghost" type="button" data-go="s-talisman">護符をつくる</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" data-go="s-daily">今日の星暦を見る</button>
+        <button class="btn ghost" type="button" data-go="s-start">もう一度占う</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 今日の星暦・吉凶暦 -->
+  <section class="screen" id="s-daily">
+    <div class="card dark center">
+      <div class="type" id="dModernDate"></div>
+      <div class="daily-glyph g" id="dSeasonGlyph" aria-hidden="true"></div>
+      <div class="daily-title" id="dEgyptDate"></div>
+      <div class="daily-sub" id="dMonthFact"></div>
+      <div class="daily-pills">
+        <span class="pill-tag" id="dMoon"></span>
+        <span class="pill-tag gold" id="dFestBadge"></span>
+      </div>
+    </div>
+
+    <div class="card" id="dFestCard">
+      <h2><span class="g" data-g="sistrum"></span>古代の祭暦</h2>
+      <p><strong id="dFestTitle"></strong></p>
+      <p id="dFestDesc"></p>
+    </div>
+
+    <div class="card">
+      <h2><span class="g" data-g="scarab"></span>今日の吉凶暦（朝・昼・夕）</h2>
+      <p class="note" id="dProfileNote"></p>
+      <div class="day" id="dDay"></div>
+      <p id="dOracle"></p>
+      <div class="daily-resonance" id="dResonance" hidden>
+        <div class="row">
+          <div class="medal sm"><span class="g" id="dGodBig" aria-hidden="true"></span></div>
+          <div>
+            <strong id="dGodHead"></strong>
+            <p id="dGodMsg"></p>
+          </div>
+        </div>
+      </div>
+      <div class="daily-cta" id="dGuestCta" hidden>
+        <p class="note">守護神診断を受けると、あなたの真の名・生年月日・守護神に合わせた専用の吉凶暦とお告げが毎日届きます。</p>
+        <button class="btn" type="button" data-go="s-start">守護神診断を受けて専用の暦を開く</button>
+      </div>
+      <p class="note" style="margin-top:12px">暦の季節・月名・祭名と「一日を三分する吉凶暦」の形式は史実に基づきます（新年を7月19日に固定）。吉凶の判定とお告げ文は本作の創作です。</p>
+    </div>
+  </section>
+
+  <!-- オストラコン神託 -->
+  <section class="screen" id="s-oracle">
+    <div class="card">
+      <h2><span class="g" data-g="boat"></span>オストラコン神託 ― 聖船の伺い</h2>
+      <p>新王国時代の王墓職人の村デイル・エル・メディーナでは、人々が陶片（オストラコン）に問いや二択を記し、祭礼で担ぎ出された神の聖船（神輿）の前進・後退で神託を得ていました。</p>
+
+      <fieldset class="pills two">
+        <legend>問いのかたち</legend>
+        <label><input type="radio" name="oracleMode" value="yn" checked><span><strong>イエス／ノー</strong>一つの問いを占う</span></label>
+        <label><input type="radio" name="oracleMode" value="ab"><span><strong>二つの道</strong>AかBかを選ぶ</span></label>
+      </fieldset>
+
+      <label for="oracleGod">伺いを立てる神</label>
+      <select id="oracleGod" class="select-field"></select>
+
+      <div id="oModeYN">
+        <label for="oQuestion">陶片に刻む問い</label>
+        <input type="text" id="oQuestion" maxlength="60" placeholder="例：今週中に新しい計画を始めるべきか" autocomplete="off">
+        <div class="sample-chips" id="oExamplesYN" aria-label="問いの例">
+          <button type="button" data-q="新しい挑戦を今週始めるべきか">新しい挑戦を始める？</button>
+          <button type="button" data-q="迷っている相手に連絡すべきか">相手に連絡すべき？</button>
+          <button type="button" data-q="今は動かず力を蓄えるべきか">今は待つべき？</button>
+        </div>
+      </div>
+      <div id="oModeAB" hidden>
+        <label for="oChoiceA">陶片 A</label>
+        <input type="text" id="oChoiceA" maxlength="40" placeholder="例：今の案で進める" autocomplete="off">
+        <label for="oChoiceB">陶片 B</label>
+        <input type="text" id="oChoiceB" maxlength="40" placeholder="例：別の案を試す" autocomplete="off">
+        <div class="sample-chips" id="oExamplesAB" aria-label="二択の例">
+          <button type="button" data-a="今のやり方を磨く" data-b="新しい方法に切り替える">今の道 vs 新しい道</button>
+          <button type="button" data-a="思い切って行動する" data-b="一晩置いて考え直す">今動く vs 待つ</button>
+        </div>
+      </div>
+
+      <div class="err" id="oErr" role="alert"></div>
+      <button class="btn" type="button" id="oracleBtn">聖船に伺いを立てる</button>
+    </div>
+
+    <div class="card" id="oracleOut" hidden>
+      <h2><span class="g" data-g="incense"></span>神輿の託宣</h2>
+      <div class="barque-stage" id="barqueStage">
+        <div class="barque-head">
+          <div class="medal xs"><span class="g" id="oGodGlyph" aria-hidden="true"></span></div>
+          <div class="barque-god" id="oGodLabel"></div>
+        </div>
+        <div class="barque-track">
+          <div class="barque-vessel g" id="barqueVessel" data-g="boat" aria-hidden="true"></div>
+          <div class="barque-waves g" data-g="water water water" aria-hidden="true"></div>
+        </div>
+        <div class="ostraca-row" id="ostracaRow"></div>
+      </div>
+      <div class="center">
+        <div class="oracle-verdict" id="oVerdict"></div>
+      </div>
+      <p id="oMessage"></p>
+      <p class="note">オストラコン（陶片）に問いを記し聖船の進退で占う形式は史実に基づきます。託宣の判定と文言は本作の創作です。</p>
+      <button class="btn plain" type="button" id="oracleRetryBtn">別の問いを記す</button>
+    </div>
+  </section>
+
+  <!-- 冥界十二時の占い（セネトの投げ棒） -->
+  <section class="screen" id="s-duat">
+    <div class="card">
+      <h2><span class="g" data-g="horizon"></span>冥界十二時の占い ― セネトの投げ棒</h2>
+      <p>古代エジプトの盤上遊戯「セネト」では、片面が白く平らで片面が暗い4本の投げ棒を振り、白い面の本数（0本＝すべて裏のときは最大の5）だけ駒を進めました。太陽神ラーが夜に巡る「冥界（ドゥアト）の十二の門」から、いまのあなたへの導きを引きます。</p>
+
+      <div class="sticks-stage" id="sticksStage">
+        <div class="sticks" id="sticks" aria-hidden="true">
+          <div class="stick-col"><div class="stick"></div><small>表</small></div>
+          <div class="stick-col"><div class="stick"></div><small>表</small></div>
+          <div class="stick-col"><div class="stick"></div><small>表</small></div>
+          <div class="stick-col"><div class="stick"></div><small>表</small></div>
+        </div>
+        <div class="stick-readout" id="stickReadout">4本の投げ棒が静かに並んでいます</div>
+        <div class="stick-legend">白 1〜4本＝その数だけ進む ／ すべて裏（白0本）＝最大の「5」</div>
+      </div>
+
+      <div class="duat-axis-labels" aria-hidden="true">
+        <span>西の門（第1時）</span>
+        <span>真夜中（第6時）</span>
+        <span>暁の再生（第12時）</span>
+      </div>
+      <div class="duat-track" id="duatTrack" aria-label="冥界の十二の時"></div>
+
+      <div class="btnrow">
+        <button class="btn" type="button" id="castDuatBtn">投げ棒を振る</button>
+        <button class="btn plain" type="button" id="resetDuatBtn" hidden>最初から引き直す</button>
+      </div>
+    </div>
+
+    <div class="card" id="duatOut" hidden>
+      <div class="duat-head">
+        <div class="medal sm"><span class="g" id="duatGlyph" aria-hidden="true"></span></div>
+        <div>
+          <div class="duat-hr" id="duatHr"></div>
+          <strong class="duat-name" id="duatName"></strong>
+          <span class="duat-luck" id="duatLuck"></span>
+        </div>
+      </div>
+      <dl>
+        <dt>冥界の情景（『アムドゥアト』より）</dt><dd id="duatMotif"></dd>
+        <dt>いまのあなたへの導き</dt><dd id="duatAdvice"></dd>
+      </dl>
+      <p class="note" id="duatStepNote"></p>
+      <p class="note">セネトの投げ棒の目（表0本＝5）と冥界12時間の情景は史実・古代文書に基づきます。吉凶とおみくじの助言は本作の創作です。</p>
+    </div>
+  </section>
+
+  <!-- 相性占い -->
+  <section class="screen" id="s-compat">
+    <div class="card dark invite-banner" id="compatInviteBanner" hidden>
+      <div class="saved-kicker">相性占いの招待が届きました</div>
+      <p id="compatInviteText"></p>
+    </div>
+    <div class="card">
+      <h2><span class="g" data-g="shen"></span>相性占い</h2>
+      <p>二人それぞれの守護神を選ぶと、神話での二柱の間柄と、四つの軸の重なりから相性を占います。守護神がわからない場合は、四つの軸で近い方を選んでください。</p>
+      <div class="person" id="pA"></div>
+      <div class="swap-row">
+        <button class="swap-btn" type="button" id="swapCompatBtn">⇅ 一人目と二人目を入れ替える</button>
+      </div>
+      <div class="person" id="pB"></div>
+      <div class="err" id="cErr" role="alert"></div>
+      <button class="btn" type="button" id="compatBtn">二人の相性を占う</button>
+      <button class="btn plain" type="button" id="compatShareSelfBtn">一人目の招待リンクをコピーする</button>
+      <div class="share-msg dark-ink" id="compatShareMsg" aria-live="polite"></div>
+    </div>
+    <div id="compatOut" hidden>
+      <div class="card dark center">
+        <div class="pair-hero" id="cHero"></div>
+        <div class="score"><span id="cScore"></span><small>%</small></div>
+        <div id="cRank" style="color:#f3dc9a;letter-spacing:.1em"></div>
+      </div>
+      <div class="card">
+        <h2><span class="g" data-g="roll"></span>神話での間柄</h2>
+        <p><span class="bond" id="cBond"></span></p>
+        <p id="cMyth"></p>
+        <p id="cMythRead"></p>
+      </div>
+      <div class="card">
+        <h2><span class="g" data-g="feather"></span>四つの軸の重なり</h2>
+        <dl id="cAxes"></dl>
+      </div>
+      <div class="card" id="cNameCard">
+        <h2><span class="g" data-g="ankh"></span>二人の名</h2>
+        <div class="center" id="cCarts"></div>
+        <p id="cNameNote"></p>
+      </div>
+      <button class="btn ghost" type="button" id="copyCompatBtn">相性占いの結果をコピーする</button>
+      <p class="note center" style="color:#a9a58f;margin-top:10px">神話での間柄は伝承に基づきます。相性の数値と読み解きは本作の創作です。</p>
+    </div>
+  </section>
+
+  <!-- 夢占い -->
+  <section class="screen" id="s-dream">
+    <div class="card">
+      <h2><span class="g" data-g="moon"></span>夢占い ―「夢の書」より</h2>
+      <p>紀元前13世紀ごろ、王墓職人の村デイル・エル・メディーナの書記が持っていたパピルス（大英博物館蔵）には、「もし人が夢の中で…を見たなら」に続けて、夢の内容と吉凶、その意味が一覧にされています。見た夢に近いものを探して選んでください。</p>
+      <div class="dream-tools">
+        <div class="search-wrap">
+          <label for="dreamSearch" class="sr-only">キーワードで夢を探す</label>
+          <input type="search" id="dreamSearch" placeholder="キーワードで探す（例：猫、水、パン、火、死…）" autocomplete="off">
+          <button type="button" class="clear-search" id="dreamClearBtn" aria-label="検索をクリア" hidden>×</button>
+        </div>
+        <div class="sample-chips" id="dreamTags" aria-label="よくあるモチーフ">
+          <button type="button" data-tag="動物">動物</button>
+          <button type="button" data-tag="水">水・川</button>
+          <button type="button" data-tag="火">火</button>
+          <button type="button" data-tag="酒">酒</button>
+          <button type="button" data-tag="家">家</button>
+          <button type="button" data-tag="顔">顔・髪</button>
+          <button type="button" data-tag="身体">身体</button>
+        </div>
+        <div class="filter-row" id="dreamFilter" role="group" aria-label="吉凶で絞り込む">
+          <button type="button" class="sel" data-f="all">すべて</button>
+          <button type="button" data-f="good">吉夢</button>
+          <button type="button" data-f="bad">凶夢</button>
+        </div>
+        <div class="note" id="dreamCount"></div>
+      </div>
+      <div id="dreamList"></div>
+    </div>
+    <div class="card" id="dreamCard" aria-live="polite">
+      <h2><span class="g" data-g="roll"></span>書記の答え</h2>
+      <div id="dreamOut"><p class="note">上の一覧から夢を選ぶと、ここに答えが現れます。</p></div>
+      <div class="purify-box" id="purifyBox" hidden>
+        <h3><span class="g" data-g="tyet"></span> 悪夢を祓う儀式（パピルスの処方）</h3>
+        <p class="note">同じパピルスに記された悪夢祓いの手順を体験できます。順番にタップして悪夢を祓いましょう。</p>
+        <div class="purify-stage" id="purifyStage"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="g" data-g="tyet"></span>悪い夢を見た朝は</h2>
+      <p>同じパピルスには、悪夢を祓う手順も記されています。目覚めたらイシス女神に呼びかける言葉を唱え、ビールと没薬（香料）で湿らせたパンと青草で顔を拭う、というものです。</p>
+      <p class="note">「夢の書」は男性の書記を読み手に想定して書かれており、凶の判定は赤いインクで記されています。吉凶は夢の気分ではなく「その後に起こること」で決められ、多くは言葉の響きの似かよい（語呂合わせ）から導かれました。ここに挙げた意味は原文の記載で、現代の暮らしに当てはまる根拠はありません。</p>
+    </div>
+  </section>
+
+  <!-- 護符づくり -->
+  <section class="screen" id="s-talisman">
+    <div class="card">
+      <h2><span class="g" data-g="tyet"></span>護符づくり</h2>
+      <p>古代エジプトの護符は、形・色・刻まれた名前の三つで力を持つとされました。願いを一つ選び、名を刻んでください。</p>
+      <label for="tName">刻む名前（ひらがな・カタカナ・ローマ字）</label>
+      <input type="text" id="tName" maxlength="20" placeholder="例：はなこ / Hanako" autocomplete="off">
+      <div class="live-preview" id="tLiveCartBox" hidden>
+        <div class="live-preview-label">刻まれるカルトゥーシュ</div>
+        <div class="cartouche sm g" id="tLiveCartGlyphs"></div>
+      </div>
+      <fieldset class="pills two wish-pills" id="wishList"><legend>願いと護符</legend></fieldset>
+      <div class="err" id="tErr" role="alert"></div>
+      <button class="btn" type="button" id="talismanBtn">護符に名を刻む</button>
+    </div>
+    <div class="card" id="talismanOut" hidden>
+      <h2><span class="g" data-g="wedjat"></span><span id="tTitle"></span></h2>
+      <div class="talisman" id="tCard">
+        <div class="top g" id="tTop" aria-hidden="true"></div>
+        <div class="main g" id="tMain" aria-hidden="true"></div>
+        <div class="cartouche g" id="tCart"></div>
+        <div class="formula g" id="tFormula" aria-hidden="true"></div>
+        <small>アンク・ウジャ・セネブ</small>
+      </div>
+      <button class="btn" type="button" id="saveTalismanImgBtn">護符の画像を見る・保存（PNG）</button>
+      <div class="share-msg dark-ink" id="talismanSaveMsg" aria-live="polite"></div>
+      <dl>
+        <dt>かたち</dt><dd id="tDesc"></dd>
+        <dt>色</dt><dd id="tColor"></dd>
+        <dt>刻まれた言葉</dt><dd>名の下の三文字は「アンク・ウジャ・セネブ（生命・繁栄・健康）」。王の名のあとに必ず添えられた祝福の決まり文句です。</dd>
+        <dt>唱える言葉</dt><dd class="spell" id="tChant"></dd>
+      </dl>
+      <p class="note">護符の形・色・決まり文句の意味は史実に基づきます。願いとの組み合わせと唱える言葉は本作の創作です。</p>
+    </div>
+  </section>
+
+  <!-- 神々の図鑑 -->
+  <section class="screen" id="s-gods">
+    <div class="card">
+      <h2><span class="g" data-g="thoth"></span>神々の図鑑</h2>
+      <p class="note">16柱の神々の役割・象徴・信仰の中心地は史実に基づきます。16タイプとの対応は本作の創作です。</p>
+      <div class="gods-tools">
+        <label for="godSearch" class="sr-only">神々の図鑑を検索</label>
+        <input type="search" id="godSearch" placeholder="神名・タイプ・象徴で探す（例：猫、太陽、INTJ…）" autocomplete="off">
+        <button type="button" class="toggle-all-btn" id="godToggleAllBtn">すべて開く</button>
+      </div>
+      <div id="godList"></div>
+    </div>
   </section>
 
   <footer>
     この占いは娯楽用です。16タイプ診断の考え方を参考にした簡易版で、公式のMBTI®検査ではありません。<br>
-    神々とタイプの対応、季節・吉凶の判定は本作オリジナルの創作です。
+    神々とタイプの対応、相性の数値、運勢・神託・おみくじの文は本作オリジナルの創作です。<br>
+    ヒエログリフの表示に Noto Sans Egyptian Hieroglyphs（<a href="fonts/OFL.txt">SIL Open Font License 1.1</a>）を使用しています。
   </footer>
 </div>
 
-<script>
-(function () {
-  'use strict';
+<!-- PNG画像プレビュー＆保存モーダル -->
+<div class="modal-backdrop" id="imgModal" role="dialog" aria-modal="true" aria-labelledby="imgModalTitle" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="imgModalTitle">画像プレビュー</strong>
+      <button type="button" class="modal-close" id="imgModalClose" aria-label="閉じる">×</button>
+    </div>
+    <div class="modal-body">
+      <img id="imgModalPreview" alt="生成された画像プレビュー">
+      <p class="modal-hint">スマホでは画像を長押ししても保存できます。</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="imgModalDownload">PNG画像をダウンロード</button>
+      <button type="button" class="btn ghost" id="imgModalCloseBtn">閉じる</button>
+    </div>
+  </div>
+</div>
 
-  // ヒエログリフ（Unicode Egyptian Hieroglyphs）
-  var cp = String.fromCodePoint;
-  var G = {
-    ankh: cp(0x132F9), wedjat: cp(0x13080), scarab: cp(0x131A3), djed: cp(0x132BD),
-    feather: cp(0x13184), was: cp(0x13300), shen: cp(0x13376), sun: cp(0x131F3), heart: cp(0x13123)
-  };
-  var LETTER = {
-    a: 0x1313F, b: 0x130C0, c: 0x133A1, d: 0x130A7, e: 0x131CB, f: 0x13191, g: 0x133BC,
-    h: 0x13254, i: 0x131CB, j: 0x13193, k: 0x133A1, l: 0x130ED, m: 0x13153, n: 0x13216,
-    o: 0x1336F, p: 0x132AA, q: 0x1320E, r: 0x1308B, s: 0x132F4, t: 0x133CF, u: 0x13171,
-    v: 0x13191, w: 0x13171, y: 0x131CC, z: 0x13283
-  };
-  var DIGRAPH = { sh: 0x13219, ch: 0x1337F, kh: 0x1340D };
+<!-- トースト通知 -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  var AMULETS = {
-    ankh:    { name: 'アンク（生命の鍵）', desc: '「生命」を表す文字そのもの。神々が王の鼻先に差し出し、息吹を与える姿で描かれます。活力と再出発のお守り。' },
-    wedjat:  { name: 'ウジャトの目（ホルスの目）', desc: '失われ、トトの魔術で癒やされたホルスの目。「完全なもの」を意味し、守護と回復をもたらす最も人気の護符でした。' },
-    scarab:  { name: 'スカラベ（ケプリ）', desc: '太陽を転がす聖なる甲虫。「生成・変化」を表し、心臓の上に置かれて再生を約束しました。変わりたい時の守り。' },
-    djed:    { name: 'ジェド柱', desc: 'オシリスの背骨とされる柱。「安定・永続」の象徴で、揺らがない軸を授けます。' },
-    feather: { name: 'マアトの羽根', desc: '真理と調和の女神マアトの羽根。死者の心臓はこの羽根と釣り合うかを量られました。誠実さを保つ守り。' },
-    was:     { name: 'ウアス杖', desc: '神々が手にする杖で「力・支配」を表します。混沌を鎮め、自分の領域を治める力の象徴。' },
-    shen:    { name: 'シェンの輪', desc: '結び目のある縄の輪。「永遠」と「取り囲んで守る」ことを意味し、カルトゥーシュの原型になりました。' }
-  };
-
-  var TYPES = {
-    INTJ: { god: 'トト', title: '知恵と文字と魔術の主', amulet: 'wedjat', match: 'ENFP',
-      desc: 'トキの頭を持つトトは、文字を発明し、神々の書記として世界の理を記した神。あなたは物事の仕組みを見抜き、遠い先まで見通して計画を描く戦略家です。',
-      strength: '長期的な構想力、独学で深める力、冷静な判断。', caution: '完璧な設計図を求めすぎて、人の歩幅を忘れないように。',
-      spell: '「我が言葉は記され、記されたものは成る。」' },
-    INTP: { god: 'セシャト', title: '書物と測量の女神', amulet: 'shen', match: 'ENTJ',
-      desc: '神殿の基礎を測り、書庫を司った女神セシャト。あなたは知識そのものを愛し、誰も気づかない法則を見つけ出す探究者です。',
-      strength: '論理の精密さ、独創的な発想、偏見のなさ。', caution: '考え続けるだけで終わらせず、ひとつ形にしてみること。',
-      spell: '「縄を張り、星を測る。我は未知に線を引く者。」' },
-    ENTJ: { god: 'ホルス', title: '天空の王、ファラオの守護者', amulet: 'was', match: 'INTP',
-      desc: 'ハヤブサの神ホルスは、混乱を収めて王座を継いだ正統の王。あなたは目標を定め、人を率いて確実に成し遂げる指導者です。',
-      strength: '決断力、統率力、困難に怯まない意志。', caution: '勝つことと同じだけ、聞くことに時間を割いて。',
-      spell: '「我は地平より昇るハヤブサ。二つの国は我が翼の下に整う。」' },
-    ENTP: { god: 'セト', title: '嵐と砂漠と変革の神', amulet: 'scarab', match: 'INFJ',
-      desc: '嵐を呼ぶセトは混沌の神であると同時に、太陽の船の先頭で大蛇アペプを退ける唯一の戦士。あなたは常識を揺さぶり、新しい道を切り開く挑戦者です。',
-      strength: '機転、議論の強さ、型破りな発想。', caution: '壊すだけでなく、最後まで築き上げる粘りを。',
-      spell: '「嵐は我が声。古きを吹き払い、新しき道を開く。」' },
-    INFJ: { god: 'イシス', title: '大いなる魔術の女神', amulet: 'ankh', match: 'ENTP',
-      desc: 'ラーの真の名を知り、夫オシリスを蘇らせたイシスは「魔術に長けた者」と呼ばれました。あなたは深い洞察で人の本質を見抜き、静かに人を導く人です。',
-      strength: '洞察力、揺るがぬ信念、人を癒やす言葉。', caution: 'すべてを一人で背負わず、自分の願いも口にして。',
-      spell: '「我は真の名を知る者。我が言葉は傷を閉じ、息を呼び戻す。」' },
-    INFP: { god: 'ネフティス', title: '夜と守護の女神', amulet: 'feather', match: 'ENFJ',
-      desc: '姉イシスと共に死者を守り、翼で包んだネフティス。あなたは繊細な感受性と強い理想を胸に秘め、弱い立場の人に寄り添う人です。',
-      strength: '共感の深さ、想像力、自分の価値観への誠実さ。', caution: '理想と現実の差に沈みすぎず、小さな一歩を認めて。',
-      spell: '「夜の翼は我を包み、我が心は羽根より軽い。」' },
-    ENFJ: { god: 'オシリス', title: '再生と豊穣の王', amulet: 'djed', match: 'INFP',
-      desc: '人々に農耕と法を教えた慈悲深い王オシリス。死してなお冥界の王として魂を迎えました。あなたは人の可能性を信じ、成長を支える導き手です。',
-      strength: '人を育てる力、調和をつくる力、包容力。', caution: '人の期待に応えるあまり、自分を後回しにしないこと。',
-      spell: '「我は倒れて再び立つ者。我が背骨は揺るがず、大地は芽吹く。」' },
-    ENFP: { god: 'ハトホル', title: '愛と音楽と歓喜の女神', amulet: 'ankh', match: 'INTJ',
-      desc: 'シストルム（楽器）を鳴らし、踊りと喜びを司るハトホル。あなたは好奇心と温かさで周囲を明るく照らし、人の心に火を灯す人です。',
-      strength: '発想の豊かさ、人を巻き込む魅力、前向きさ。', caution: '興味が次々移る時こそ、ひとつを最後まで味わって。',
-      spell: '「我が歌は扉を開く。喜びは我より溢れ、ナイルのごとく満ちる。」' },
-    ISTJ: { god: 'アヌビス', title: '秤の番人、ミイラ作りの神', amulet: 'feather', match: 'ESFP',
-      desc: 'ジャッカルの神アヌビスは、遺体を正しく整え、心臓の秤の目盛りを確かめる役目を担いました。あなたは責任感が強く、決めたことを確実に果たす人です。',
-      strength: '正確さ、誠実さ、最後までやり抜く力。', caution: '手順どおりでない道にも、正しい道があると覚えていて。',
-      spell: '「我は秤を正す者。我が手に誤りなく、我が道に迷いなし。」' },
-    ISFJ: { god: 'タウエレト', title: '母と子を守る女神', amulet: 'shen', match: 'ESTP',
-      desc: 'カバの姿の女神タウエレトは、出産と家庭を災いから守る存在として庶民に深く愛されました。あなたは目立たぬところで人を支える、献身的な守り手です。',
-      strength: '細やかな気配り、忍耐強さ、頼られる安心感。', caution: '「大丈夫」と言う前に、自分の疲れに気づいてあげて。',
-      spell: '「我が背の後ろに災いは入れず。守られし者は安らかに眠る。」' },
-    ESTJ: { god: 'ラー', title: '太陽神、秩序を運行する者', amulet: 'was', match: 'ISFP',
-      desc: '太陽の船で毎日空を渡り、世界の秩序を保ち続けるラー。あなたは現実を見据え、仕組みを整えて物事を動かす実行の人です。',
-      strength: '管理能力、実行力、公正さ。', caution: '規則の向こうにいる一人ひとりの事情にも光を当てて。',
-      spell: '「我は昇り、我は渡り、我は沈まず。今日も船は定めの道を行く。」' },
-    ESFJ: { god: 'バステト', title: '家庭と喜びを守る猫の女神', amulet: 'wedjat', match: 'ISTP',
-      desc: '猫の女神バステトは家を守り、祭りと音楽で人々を結びました。あなたは周囲の人をよく見て、皆が心地よくいられる場をつくる人です。',
-      strength: '思いやり、協調性、場を温める力。', caution: '皆に好かれようとせず、時には爪を見せてもいい。',
-      spell: '「我が家に陽は差し、集う者みな憩う。災いは敷居を越えず。」' },
-    ISTP: { god: 'プタハ', title: '職人の神、創造の匠', amulet: 'djed', match: 'ESFJ',
-      desc: 'プタハは心で思い、舌で語ることで世界を造った創造神であり、職人たちの守護神。あなたは手を動かして仕組みを理解し、静かに問題を解決する人です。',
-      strength: '技術の確かさ、冷静な対応力、無駄のなさ。', caution: '黙って直す前に、ひと言だけ考えを伝えてみて。',
-      spell: '「心に思い、舌に乗せれば、それは在る。我が手は形を与える。」' },
-    ISFP: { god: 'クヌム', title: 'ろくろで命を形づくる神', amulet: 'scarab', match: 'ESTJ',
-      desc: '牡羊の頭のクヌムは、ろくろの上で人とその魂（カー）を粘土から形づくりました。あなたは美しいものを感じ取り、自分の手で静かに表現する芸術家です。',
-      strength: '美的感覚、柔軟さ、今この瞬間を味わう力。', caution: '自分の作品と気持ちを、もう少し人に見せていい。',
-      spell: '「ナイルの泥は我が手で命となる。我はあるがままを美しく作る。」' },
-    ESTP: { god: 'セクメト', title: '獅子の女神、戦いと治癒の主', amulet: 'wedjat', match: 'ISFJ',
-      desc: '雌獅子の女神セクメトは疫病と戦を司る一方、その神官は医師でもありました。あなたは行動が速く、危機の中でこそ力を発揮する勇者です。',
-      strength: '行動力、度胸、現場での判断の速さ。', caution: '勢いのまま進む前に、ひと呼吸。炎は癒やしにも使える。',
-      spell: '「我が息は炎、我が手は薬。恐れは我が前に退く。」' },
-    ESFP: { god: 'ベス', title: '笑いと音楽で魔を払う神', amulet: 'ankh', match: 'ISTJ',
-      desc: '舌を出して踊る小さな神ベスは、太鼓と笑いで悪霊を追い払い、子どもと眠りを守りました。あなたは場を楽しませ、人を元気にする天性のエンターテイナーです。',
-      strength: '明るさ、サービス精神、人を笑顔にする力。', caution: '楽しい今の先にある、明日の自分にも贈り物を。',
-      spell: '「太鼓を打て、笑え。我が踊るところ、闇は居場所を失う。」' }
-  };
-
-  var AXES = [
-    { a: 'E', b: 'I', la: '太陽の道（外向）', lb: '月の道（内向）' },
-    { a: 'S', b: 'N', la: '大地の眼（感覚）', lb: '星の眼（直観）' },
-    { a: 'T', b: 'F', la: '天秤の心（思考）', lb: '羽根の心（感情）' },
-    { a: 'J', b: 'P', la: '神殿の歩み（計画）', lb: 'ナイルの歩み（柔軟）' }
-  ];
-
-  // ax: AXESの番号。a側の選択肢が先頭の文字に対応
-  var QUESTIONS = [
-    { ax: 0, q: 'ナイルの大祭の日。あなたはどこにいる？', a: '人波の中心で歌い、踊り、初対面の人とも語り合う', b: '神殿の静かな屋上で、親しい一人と星を眺める' },
-    { ax: 1, q: '書記としてパピルスに記すなら、どちらが性に合う？', a: '収穫量や測量の記録など、確かな事実', b: '神話や星の巡りが示す、隠された意味' },
-    { ax: 2, q: '友が神殿の掟を破った。裁きの場であなたは？', a: '掟と事実に照らし、公平に判断する', b: 'まず事情と気持ちを聞き、救う道を探す' },
-    { ax: 3, q: 'プント国への遠征が決まった。準備は？', a: '行程表を作り、前もって荷をすべて整える', b: '必要な物だけ持ち、あとは道中の流れに任せる' },
-    { ax: 0, q: '長旅から戻った夜、力を取り戻す方法は？', a: '仲間を集めて宴を開き、旅の話をする', b: 'ひとり香を焚き、静かに過ごす' },
-    { ax: 1, q: '砂漠で道に迷った。頼りにするのは？', a: '足跡や太陽の位置など、目の前の手がかり', b: 'ふと湧いたひらめきと、全体の勘' },
-    { ax: 2, q: '悩みを打ち明けられたとき、あなたは？', a: '原因を整理して、解決策を示す', b: 'まず気持ちに寄り添い、最後まで聞く' },
-    { ax: 3, q: '神殿の壁画を任された。進め方は？', a: '計画を立て、期日より早く仕上げる', b: '締切が近づくほど集中力が湧いてくる' },
-    { ax: 0, q: '新しい神殿に配属された初日。まずは？', a: '自分から皆に声をかけて回る', b: 'しばらく様子を観察してから動く' },
-    { ax: 1, q: 'ピラミッドを見上げて、まず思うことは？', a: '石の数と積み方。どうやって造ったのか', b: '何を象徴し、未来に何を伝えようとしたのか' },
-    { ax: 2, q: 'ファラオに進言するなら、重んじるのは？', a: '国にとって最も理にかなった策', b: '民の心が離れない策' },
-    { ax: 3, q: '務めのない休日の過ごし方は？', a: '前もって予定を決めておく', b: 'その日の気分で決める' },
-    // ここから標準（20問）で追加
-    { ax: 0, q: '市場で珍しい品を見つけた。あなたは？', a: 'その場で商人や周りの客と盛り上がる', b: '黙ってじっくり品を確かめ、後で考える' },
-    { ax: 1, q: '新しい呪文を学ぶとき、どう覚える？', a: '手順を一つずつ、実際に唱えて体で覚える', b: 'まず呪文全体の原理と意味をつかむ' },
-    { ax: 2, q: '弟子の仕事に誤りを見つけた。どう伝える？', a: 'どこが誤りかを率直に、具体的に指摘する', b: '良い点を認めたうえで、傷つけない言葉を選ぶ' },
-    { ax: 3, q: '書記であるあなたの机の上は？', a: '筆もパピルスも定位置に整っている', b: '散らかっているが、どこに何があるかは分かる' },
-    { ax: 0, q: '考えをまとめるときは？', a: '誰かに話しながら整理する', b: '一人で考え抜いてから口にする' },
-    { ax: 1, q: '旅人の話を聞くなら、どちらに惹かれる？', a: '実際に見た土地の様子や暮らしぶり', b: 'まだ誰も見たことのない国の噂や可能性' },
-    { ax: 2, q: '二人の農夫が水路をめぐって争っている。仲裁は？', a: '取り決めと水量を調べ、筋の通る配分を決める', b: '双方が納得し、また隣人として暮らせる形を探す' },
-    { ax: 3, q: '旅の途中、予定になかった町の祭りに出会った。', a: '予定を守って先へ進む', b: '予定を変えて立ち寄る' },
-    // ここから詳細（28問）で追加
-    { ax: 0, q: '宴の席でのあなたは？', a: '多くの人と少しずつ話して回る', b: '気の合う相手と腰を据えて深く話す' },
-    { ax: 1, q: '神殿を建てるなら、まず何を決める？', a: '石材の量、人手、工期といった現実の段取り', b: 'この神殿が何を表すのかという構想' },
-    { ax: 2, q: '褒められて嬉しいのは？', a: '「有能だ、仕事が確かだ」', b: '「優しい、あなたがいて助かった」' },
-    { ax: 3, q: '大事な決めごとは？', a: '早めに決めて、すっきりさせたい', b: 'ぎりぎりまで選択肢を残しておきたい' },
-    { ax: 0, q: '知らない人ばかりの集まりに招かれた。', a: '新しい出会いにわくわくする', b: '楽しめても、あとでどっと疲れる' },
-    { ax: 1, q: '神官から助言をもらうなら？', a: '明日から使える具体的なやり方', b: '考え方を変えるような大きな示唆' },
-    { ax: 2, q: '難しい選択を迫られたとき、最後に従うのは？', a: '頭で考えて正しいと思える方', b: '心が納得する方' },
-    { ax: 3, q: 'いくつもの務めを抱えているときは？', a: '一つずつ順に片づけていく', b: '気の向いたものから並行して進める' }
-  ];
-
-  // 軸ごとの読み解き（標準・詳細で表示）
-  var POLE = {
-    E: '人と関わるほど力が満ちるたち。語り、動くことで考えがまとまり、運も人が運んできます。',
-    I: '静けさの中で力を蓄えるたち。一人の時間に考えが深まり、少数の深い縁が運を育てます。',
-    S: '目の前の事実と経験を信じるたち。確かな手ごたえを積み上げ、着実に物事を形にします。',
-    N: '見えないつながりや可能性を読むたち。ひらめきと全体像から、まだ無い未来を描きます。',
-    T: '理と公平さで判断するたち。感情に流されず、筋の通った答えを導きます。',
-    F: '人の気持ちと調和を重んじるたち。誰も置き去りにしない答えを探します。',
-    J: '見通しを立てて進むたち。決めて整えることで安心し、約束を確実に果たします。',
-    P: '流れに応じて動くたち。変化に強く、思いがけない機会をつかみます。'
-  };
-
-  var SEASONS = [
-    { name: 'アケト（氾濫季）生まれ', desc: 'ナイルが溢れ、大地に黒い沃土を運ぶ季節。あなたの内には物事を一新する大きな流れがあります。停滞を感じたら、思い切って環境を変えると運が開けます。' },
-    { name: 'ペレト（播種季）生まれ', desc: '水が引き、種がまかれ、芽が伸びる季節。あなたは育てる力に恵まれています。すぐに結果を求めず、手をかけ続けたものが大きく実ります。' },
-    { name: 'シェムウ（収穫季）生まれ', desc: '実りを刈り取り、倉を満たす季節。あなたは成果を形にする力に恵まれています。積み重ねたものを人と分かち合うほど、次の豊かさが巡ってきます。' }
-  ];
-
-  var ORACLES = [
-    '日の出の方角に吉あり。朝のうちに大事な用を済ませると、ケプリが背中を押します。',
-    '言葉に力が宿る日。口にする願いは短く、はっきりと。悪口はそのまま自分に返ります。',
-    '水に縁のある日。手を洗う、水を飲む、川辺を歩く。小さな浄めが流れを変えます。',
-    '古い約束を思い出す日。後回しにしていた連絡をひとつ済ませましょう。',
-    'トトが見守る学びの日。新しい知識がひとつ、のちの大きな鍵になります。',
-    '争いを避けるが吉。セトの風が吹く時は、言い返さず一晩置くこと。',
-    '贈り物の日。小さな親切が、ハトホルの喜びとなって巡ってきます。',
-    '休息の日。ベスが眠りを守ります。夜更かしをやめるだけで明日の運が上がります。',
-    '片づけの日。マアト（秩序）は机の上から。ひとつ整えれば心も整います。',
-    '決断の日。ホルスの目は遠くを見ています。迷っていた二択は、高い視点から選んで。',
-    '手を動かす日。プタハは作る者に味方します。考えるより先に、まず一つ形に。',
-    '感謝を声にする日。名を呼んで礼を言うことは、相手のレンに力を贈る魔術です。'
-  ];
-
-  // ---- かな → ローマ字 ----
-  var KANA = {
-    'あ':'a','い':'i','う':'u','え':'e','お':'o','か':'ka','き':'ki','く':'ku','け':'ke','こ':'ko',
-    'さ':'sa','し':'shi','す':'su','せ':'se','そ':'so','た':'ta','ち':'chi','つ':'tsu','て':'te','と':'to',
-    'な':'na','に':'ni','ぬ':'nu','ね':'ne','の':'no','は':'ha','ひ':'hi','ふ':'fu','へ':'he','ほ':'ho',
-    'ま':'ma','み':'mi','む':'mu','め':'me','も':'mo','や':'ya','ゆ':'yu','よ':'yo',
-    'ら':'ra','り':'ri','る':'ru','れ':'re','ろ':'ro','わ':'wa','ゐ':'i','ゑ':'e','を':'o','ん':'n',
-    'が':'ga','ぎ':'gi','ぐ':'gu','げ':'ge','ご':'go','ざ':'za','じ':'ji','ず':'zu','ぜ':'ze','ぞ':'zo',
-    'だ':'da','ぢ':'ji','づ':'zu','で':'de','ど':'do','ば':'ba','び':'bi','ぶ':'bu','べ':'be','ぼ':'bo',
-    'ぱ':'pa','ぴ':'pi','ぷ':'pu','ぺ':'pe','ぽ':'po','ゔ':'vu',
-    'ぁ':'a','ぃ':'i','ぅ':'u','ぇ':'e','ぉ':'o'
-  };
-  var SMALL_Y = { 'ゃ': 'a', 'ゅ': 'u', 'ょ': 'o' };
-
-  function toRoman(input) {
-    var s = input.normalize('NFKC').toLowerCase();
-    // カタカナ → ひらがな
-    s = s.replace(/[\u30A1-\u30F6]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
-    var out = '', double = false, unknown = false;
-    for (var i = 0; i < s.length; i++) {
-      var c = s[i], r = null;
-      if (c === 'っ') { double = true; continue; }
-      if (c === 'ー') { continue; }
-      if (/[a-z]/.test(c)) { r = c; }
-      else if (KANA[c]) {
-        r = KANA[c];
-        var nx = s[i + 1];
-        if (nx && SMALL_Y[nx] && r.slice(-1) === 'i') {
-          var stem = r.slice(0, -1);
-          r = (stem === 'sh' || stem === 'ch' || stem === 'j') ? stem + SMALL_Y[nx] : stem + 'y' + SMALL_Y[nx];
-          i++;
-        }
-      } else if (/[\s\u30FB・\-'.]/.test(c)) { continue; }
-      else { unknown = true; continue; }
-      if (double && r) { r = r[0] + r; double = false; }
-      out += r;
-    }
-    return { roman: out, unknown: unknown };
-  }
-
-  function toGlyphs(roman) {
-    var out = '';
-    for (var i = 0; i < roman.length; i++) {
-      var two = roman.substr(i, 2);
-      if (DIGRAPH[two]) { out += cp(DIGRAPH[two]); i++; continue; }
-      var c = roman[i];
-      if (c === 'x') { out += cp(LETTER.k) + cp(LETTER.s); continue; }
-      if (c === 't' && roman[i + 1] === 's') { out += cp(LETTER.t); continue; }
-      if (LETTER[c]) out += cp(LETTER[c]);
-    }
-    return out;
-  }
-
-  // ---- 乱数（日付と名前から決まる） ----
-  function hash(str) {
-    var h = 2166136261;
-    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return h >>> 0;
-  }
-  function rng(seed) {
-    return function () {
-      seed = (seed + 0x6D2B79F5) | 0;
-      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
-  function seasonOf(month, day) {
-    var md = month * 100 + day;
-    if (md >= 719 && md <= 1115) return SEASONS[0];
-    if (md >= 1116 || md <= 315) return SEASONS[1];
-    return SEASONS[2];
-  }
-
-  // ---- 画面制御 ----
-  var $ = function (id) { return document.getElementById(id); };
-  var state = { name: '', roman: '', birth: '', answers: [], idx: 0, qs: QUESTIONS.slice(0, 12) };
-
-  function show(id) {
-    var list = document.querySelectorAll('.screen');
-    for (var i = 0; i < list.length; i++) list[i].classList.remove('active');
-    $(id).classList.add('active');
-    window.scrollTo(0, 0);
-  }
-
-  function renderQuestion() {
-    var q = state.qs[state.idx];
-    $('prog').style.width = (state.idx / state.qs.length * 100) + '%';
-    $('qnum').textContent = '第' + (state.idx + 1) + 'の問い / 全' + state.qs.length + '問';
-    $('qtext').textContent = q.q;
-    $('ca').textContent = q.a;
-    $('cb').textContent = q.b;
-    $('backBtn').style.visibility = state.idx === 0 ? 'hidden' : 'visible';
-  }
-
-  function answer(pick) {
-    state.answers[state.idx] = pick;
-    state.idx++;
-    if (state.idx < state.qs.length) { renderQuestion(); return; }
-    $('prog').style.width = '100%';
-    show('s-weigh');
-    // アニメーションを毎回最初から再生する
-    var beam = $('beam');
-    beam.style.animation = 'none'; void beam.offsetWidth; beam.style.animation = '';
-    setTimeout(showResult, 3200);
-  }
-
-  function computeType() {
-    var counts = [0, 0, 0, 0], totals = [0, 0, 0, 0];
-    state.qs.forEach(function (q, i) {
-      totals[q.ax]++;
-      if (state.answers[i] === 'a') counts[q.ax]++;
-    });
-    var code = '';
-    var ratios = AXES.map(function (ax, i) {
-      var ra = counts[i] / totals[i];
-      code += ra > 0.5 ? ax.a : ax.b;
-      return ra;
-    });
-    return { code: code, ratios: ratios };
-  }
-
-  var lastSummary = '';
-
-  function showResult() {
-    var res = computeType();
-    var t = TYPES[res.code];
-    var am = AMULETS[t.amulet];
-    var m = TYPES[t.match];
-
-    $('rType').textContent = res.code + ' 型';
-    $('rBig').textContent = G[t.amulet];
-    $('rGod').textContent = t.god;
-    $('rTitle').textContent = t.title;
-    $('rDesc').textContent = state.name + ' さんの守護神は「' + t.god + '」。' + t.desc;
-    $('rStrength').textContent = t.strength;
-    $('rCaution').textContent = t.caution;
-    $('rMatch').textContent = m.god + '（' + t.match + '型・' + m.title + '）';
-
-    var axes = $('rAxes');
-    axes.textContent = '';
-    AXES.forEach(function (ax, i) {
-      var pa = Math.round(res.ratios[i] * 100);
-      var wrap = document.createElement('div'); wrap.className = 'axis';
-      var lab = document.createElement('div'); lab.className = 'lab';
-      var l = document.createElement('span'); l.textContent = ax.la + ' ' + pa + '%';
-      var r = document.createElement('span'); r.textContent = (100 - pa) + '% ' + ax.lb;
-      (pa > 50 ? l : r).className = 'on';
-      lab.appendChild(l); lab.appendChild(r);
-      var bar = document.createElement('div'); bar.className = 'bar';
-      var fa = document.createElement('i'); fa.style.width = pa + '%';
-      var fb = document.createElement('b'); fb.style.width = (100 - pa) + '%';
-      bar.appendChild(fa); bar.appendChild(fb);
-      wrap.appendChild(lab); wrap.appendChild(bar);
-      axes.appendChild(wrap);
-    });
-
-    // 軸ごとの読み解き（12問では段階が粗いので出さない）
-    var detail = $('rDetail');
-    detail.textContent = '';
-    $('rDetailCard').style.display = state.qs.length > 12 ? '' : 'none';
-    AXES.forEach(function (ax, i) {
-      var ra = res.ratios[i];
-      var isA = ra > 0.5;
-      var dom = isA ? ra : 1 - ra;
-      var level = dom >= 0.8 ? 'はっきりと' : dom >= 0.65 ? 'やや強く' : 'わずかに';
-      var dt = document.createElement('dt');
-      dt.textContent = (isA ? ax.la : ax.lb) + ' ― ' + level + '傾く（' + Math.round(dom * 100) + '%）';
-      var dd = document.createElement('dd');
-      var text = POLE[isA ? ax.a : ax.b];
-      if (dom < 0.65) text += '傾きは小さく、' + (isA ? ax.lb : ax.la) + 'の性質も併せ持つため、場面によって使い分けられます。';
-      else if (dom >= 0.8) text += 'この性質はあなたの核であり、守護神の力が最も強く現れるところです。';
-      dd.textContent = text;
-      detail.appendChild(dt); detail.appendChild(dd);
-    });
-
-    $('rCart').textContent = toGlyphs(state.roman);
-    $('rRoman').textContent = '読み：' + state.roman.toUpperCase();
-
-    $('rAmIco').textContent = G[t.amulet];
-    $('rAmName').textContent = am.name;
-    $('rAmDesc').textContent = am.desc;
-    $('rSpell').textContent = t.spell;
-
-    var b = state.birth.split('-');
-    var season = seasonOf(+b[1], +b[2]);
-    $('rSeason').textContent = season.name;
-    $('rSeasonDesc').textContent = season.desc;
-
-    var now = new Date();
-    var key = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
-    var rand = rng(hash(key + '|' + state.roman + '|' + state.birth + '|' + res.code));
-    var parts = ['朝', '昼', '夕'];
-    var day = $('rDay');
-    day.textContent = '';
-    var marks = [];
-    parts.forEach(function (p) {
-      var good = rand() < 0.68;
-      marks.push(p + (good ? '吉' : '凶'));
-      var d = document.createElement('div'); d.className = good ? 'good' : 'bad';
-      var s = document.createElement('strong'); s.textContent = good ? '吉' : '凶';
-      d.appendChild(s); d.appendChild(document.createTextNode(p));
-      day.appendChild(d);
-    });
-    var oracle = ORACLES[Math.floor(rand() * ORACLES.length)];
-    $('rToday').textContent = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日のお告げ';
-    $('rOracle').textContent = oracle;
-
-    lastSummary = [
-      '【古代エジプト占い】',
-      state.name + ' さんの守護神：' + t.god + '（' + res.code + '型）― ' + t.title,
-      '護符：' + am.name,
-      '呪文：' + t.spell,
-      season.name,
-      '本日の吉凶：' + marks.join('・'),
-      oracle
-    ].join('\n');
-
-    show('s-result');
-  }
-
-  // ---- 初期化 ----
-  $('headGlyph').textContent = G.wedjat + G.sun + G.wedjat;
-  var gl = document.querySelectorAll('[data-g]');
-  for (var i = 0; i < gl.length; i++) gl[i].textContent = G[gl[i].getAttribute('data-g')];
-  var today = new Date();
-  $('birth').max = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
-
-  $('startBtn').addEventListener('click', function () {
-    var name = $('name').value.trim();
-    var birth = $('birth').value;
-    var conv = toRoman(name);
-    if (!name) { $('err').textContent = '名前を入力してください。'; return; }
-    if (!conv.roman || conv.unknown) { $('err').textContent = '名前は、ひらがな・カタカナ・ローマ字で入力してください（漢字は読みが決まらないため変換できません）。'; return; }
-    if (!birth) { $('err').textContent = '生年月日を入力してください。'; return; }
-    if (birth > $('birth').max || birth < '1900-01-01') { $('err').textContent = '生年月日を正しく入力してください。'; return; }
-    $('err').textContent = '';
-    state.name = name; state.roman = conv.roman; state.birth = birth;
-    var mode = document.querySelector('input[name=mode]:checked');
-    state.qs = QUESTIONS.slice(0, mode ? +mode.value : 12);
-    state.answers = []; state.idx = 0;
-    renderQuestion();
-    show('s-quiz');
-  });
-  $('ca').addEventListener('click', function () { answer('a'); });
-  $('cb').addEventListener('click', function () { answer('b'); });
-  $('backBtn').addEventListener('click', function () { if (state.idx > 0) { state.idx--; renderQuestion(); } });
-  $('retryBtn').addEventListener('click', function () { show('s-start'); });
-  $('copyBtn').addEventListener('click', function () {
-    var btn = $('copyBtn');
-    var done = function (ok) {
-      btn.textContent = ok ? 'コピーしました' : 'コピーできませんでした';
-      setTimeout(function () { btn.textContent = '結果をコピーする'; }, 1800);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(lastSummary).then(function () { done(true); }, function () { done(false); });
-    } else { done(false); }
-  });
-
-  // テスト用に公開
-  window.__egypt = { toRoman: toRoman, toGlyphs: toGlyphs, TYPES: TYPES, G: G, LETTER: LETTER, DIGRAPH: DIGRAPH, seasonOf: seasonOf, QUESTIONS: QUESTIONS };
-})();
-</script>
+<script src="js/gardiner.js"></script>
+<script src="js/data.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
