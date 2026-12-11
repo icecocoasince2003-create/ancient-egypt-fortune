@@ -101,7 +101,7 @@ body.is-sub #soundBtn { position: static; flex: none; }
 .saved-strip {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 14px 16px; margin-bottom: 22px;
-  background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--rubric);
+  background: var(--surface); border: 1px solid var(--rule);
 }
 .saved-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .saved-glyph { font-size: 32px; line-height: 1; color: var(--indigo); flex: none; }
@@ -203,7 +203,7 @@ button { font-family: inherit; cursor: pointer; border-radius: 2px; font-size: 1
 .cartouche.sm::after { right: -8px; width: 3px; }
 .live-birth {
   margin-top: 8px; padding: 8px 12px; font-size: 13px; color: var(--turq);
-  background: var(--bg); border-left: 2px solid var(--turq);
+  background: var(--bg); border: 1px solid var(--rule);
 }
 
 /* 選択オプション */
@@ -226,8 +226,7 @@ button { font-family: inherit; cursor: pointer; border-radius: 2px; font-size: 1
 .wish-swatch {
   flex: none; width: 34px; height: 34px;
   display: flex; align-items: center; justify-content: center;
-  border-left: 3px solid var(--wc, var(--ink));
-  color: var(--wc, var(--ink)); font-size: 24px; line-height: 1; padding-left: 4px;
+  color: var(--wc, var(--ink)); font-size: 26px; line-height: 1;
 }
 .wish-meta { min-width: 0; }
 .wish-meta strong { font-size: 14px; }
@@ -244,8 +243,6 @@ button { font-family: inherit; cursor: pointer; border-radius: 2px; font-size: 1
 .qtext { font-size: 19px; font-weight: 700; margin: 4px 0 16px; line-height: 1.6; }
 .st { display: flex; gap: 12px; align-items: flex-start; padding: 13px 14px; margin-bottom: 9px; background: var(--bg); border: 1px solid var(--rule); line-height: 1.65; }
 .st .tag { flex: none; font-size: 13px; font-weight: 700; width: 22px; text-align: center; }
-.st.a { border-left: 3px solid var(--brass); }
-.st.b { border-left: 3px solid var(--turq); }
 .st.a .tag { color: #7e6122; } .st.b .tag { color: var(--turq); }
 .scale5 { display: flex; justify-content: space-between; align-items: center; margin: 20px 6px 6px; }
 .scale5 button {
