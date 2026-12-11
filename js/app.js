@@ -395,9 +395,7 @@
   function updateQuickNavLabels() {
     var diagBtn = $('qNavDiag');
     if (!diagBtn) return;
-    clear(diagBtn);
-    diagBtn.appendChild(el('span', 'g', icons(state.saved ? 'ba' : 'feather')));
-    diagBtn.appendChild(document.createTextNode(state.saved ? '魂の書' : '診断'));
+    diagBtn.textContent = state.saved ? '魂の書' : '診断';
   }
 
   function show(id) {
@@ -517,21 +515,7 @@
     toast(sound.on ? '効果音をオンにしました' : '効果音をオフにしました');
   });
 
-  // ---------- 星空 ----------
-  function drawStars() {
-    var cv = $('stars'); if (!cv.getContext) return;
-    var w = cv.width = window.innerWidth, h = cv.height = window.innerHeight;
-    var ctx = cv.getContext('2d'), r = rng(7);
-    ctx.clearRect(0, 0, w, h);
-    var count = Math.round(w * h / 7000);
-    for (var i = 0; i < count; i++) {
-      var x = r() * w, y = r() * h * 0.8, s = r() * 1.3 + 0.3;
-      ctx.fillStyle = 'rgba(243,220,154,' + (0.25 + r() * 0.6).toFixed(2) + ')';
-      ctx.beginPath(); ctx.arc(x, y, s, 0, 6.3); ctx.fill();
-    }
-  }
-
-  // ---------- 目次：今日の星暦ティッカー＆保存バナー ----------
+  // ---------- 目次：今日の暦＆保存帯 ----------
   function renderHomeTicker() {
     var now = new Date();
     var e = egyptDate(now.getMonth() + 1, now.getDate());
@@ -540,10 +524,10 @@
     var seasonGlyphs = ['water', 'herb', 'sun'];
     if (e.epagomenal !== undefined) {
       $('homeTickerGlyph').textContent = icons('star');
-      $('homeTickerDate').textContent = '今日：年の終わりの五日・第' + (e.epagomenal + 1) + '日（' + D.EPAGOMENAL[e.epagomenal].god + 'の誕生日）';
+      $('homeTickerDate').textContent = '今日の暦　年の終わりの五日・第' + (e.epagomenal + 1) + '日（' + D.EPAGOMENAL[e.epagomenal].god + 'の誕生日）';
     } else {
       $('homeTickerGlyph').textContent = icons(seasonGlyphs[e.season]);
-      $('homeTickerDate').textContent = '今日：' + D.SEASONS[e.season].name + '・' + D.MONTHS[e.month].name + ' ' + e.day + '日（第' + e.decan + 'の星）';
+      $('homeTickerDate').textContent = '今日の暦　' + D.SEASONS[e.season].name + '・' + D.MONTHS[e.month].name + ' ' + e.day + '日（第' + e.decan + 'の星）';
     }
     $('homeTickerMeta').textContent = '月齢 ' + mp.age + '・' + mp.label + ' ／ ' + fest.badge;
   }
@@ -554,7 +538,7 @@
     $('savedBanner').hidden = !p;
     if (!p) return;
     var t = TYPES[p.code];
-    setMedal($('savedBig'), t.glyph);
+    $('savedBig').textContent = glyphs(t.glyph);
     $('savedTitle').textContent = p.name + ' さん ― ' + t.god + '（' + p.code + '型）';
     var df = dailyFortune(new Date(), p);
     var sub = $('savedSub'); clear(sub);
@@ -562,7 +546,7 @@
       sub.appendChild(el('span', 'mini-slot ' + (s.good ? 'good' : 'bad'), s.mark));
     });
     clearConfirmArmed = false;
-    $('clearProfileBtn').textContent = '記録を消す';
+    $('clearProfileBtn').textContent = '消去';
   }
 
   // ---------- 診断開始：リアルタイムプレビュー ----------
@@ -1550,8 +1534,6 @@
   buildWishes();
   buildGods('');
   setupWeighButton();
-  drawStars();
-  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(drawStars, 200); });
 
   // 保存済みプロフィール復元
   state.saved = loadProfile();
@@ -1603,11 +1585,11 @@
   $('clearProfileBtn').addEventListener('click', function () {
     if (!clearConfirmArmed) {
       clearConfirmArmed = true;
-      this.textContent = '本当に消す？（再タップ）';
+      this.textContent = '本当に消去？';
       clearTimeout(clearConfirmTimer);
       clearConfirmTimer = setTimeout(function () {
         clearConfirmArmed = false;
-        $('clearProfileBtn').textContent = '記録を消す';
+        $('clearProfileBtn').textContent = '消去';
       }, 4000);
       return;
     }

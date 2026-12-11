@@ -5,32 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ナイルの星詠 ― 古代エジプト占術の書</title>
 <meta name="description" content="ナイルの星詠 ― 古代エジプトの魔術（ヘカ）と星暦でひらく、16柱の守護神診断・今日の星暦・オストラコン神託・冥界十二時の占い・相性占い・夢占い・護符づくり。">
-<meta name="theme-color" content="#080d22">
+<meta name="theme-color" content="#f4efe3">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ナイルの星詠">
 <meta property="og:title" content="ナイルの星詠 ― 古代エジプト占術の書">
 <meta property="og:description" content="真の名をヒエログリフに刻み、16柱の守護神と五つの魂・今日の星暦・オストラコン神託・夢の書を読み解く古代エジプト占術サイト。">
 <meta property="og:url" content="https://icecocoasince2003-create.github.io/ancient-egypt-fortune/">
 <meta name="twitter:card" content="summary">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23151f47' stroke='%23e2b84a' stroke-width='3'/%3E%3Ccircle cx='32' cy='24' r='9' fill='none' stroke='%23f5df9e' stroke-width='3.5'/%3E%3Cline x1='32' y1='33' x2='32' y2='52' stroke='%23f5df9e' stroke-width='3.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='40' x2='42' y2='40' stroke='%23f5df9e' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23f4efe3'/%3E%3Ccircle cx='32' cy='22' r='9' fill='none' stroke='%231f1a14' stroke-width='3.5'/%3E%3Cline x1='32' y1='31' x2='32' y2='52' stroke='%231f1a14' stroke-width='3.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='39' x2='42' y2='39' stroke='%239b331e' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/NotoSansEgyptianHieroglyphs-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<canvas id="stars" aria-hidden="true"></canvas>
 
-<!-- サブ画面用の常時クイック切替バー -->
+<!-- サブ画面用のシンプルなテキストナビ -->
 <nav class="quick-nav" id="quickNav" aria-label="占いの切り替え" hidden>
   <div class="quick-nav-inner" id="quickNavInner">
-    <button type="button" data-nav="s-home"><span class="g" data-g="ankh" aria-hidden="true"></span>目次</button>
-    <button type="button" data-nav="s-start" id="qNavDiag"><span class="g" data-g="feather" aria-hidden="true"></span>診断</button>
-    <button type="button" data-nav="s-daily"><span class="g" data-g="star" aria-hidden="true"></span>星暦</button>
-    <button type="button" data-nav="s-oracle"><span class="g" data-g="boat" aria-hidden="true"></span>神託</button>
-    <button type="button" data-nav="s-duat"><span class="g" data-g="horizon" aria-hidden="true"></span>冥界</button>
-    <button type="button" data-nav="s-compat"><span class="g" data-g="shen" aria-hidden="true"></span>相性</button>
-    <button type="button" data-nav="s-dream"><span class="g" data-g="moon" aria-hidden="true"></span>夢</button>
-    <button type="button" data-nav="s-talisman"><span class="g" data-g="tyet" aria-hidden="true"></span>護符</button>
-    <button type="button" data-nav="s-gods"><span class="g" data-g="thoth" aria-hidden="true"></span>図鑑</button>
+    <button type="button" data-nav="s-home">目次</button>
+    <button type="button" data-nav="s-start" id="qNavDiag">診断</button>
+    <button type="button" data-nav="s-daily">星暦</button>
+    <button type="button" data-nav="s-oracle">神託</button>
+    <button type="button" data-nav="s-duat">冥界</button>
+    <button type="button" data-nav="s-compat">相性</button>
+    <button type="button" data-nav="s-dream">夢</button>
+    <button type="button" data-nav="s-talisman">護符</button>
+    <button type="button" data-nav="s-gods">図鑑</button>
   </div>
 </nav>
 
@@ -40,128 +39,109 @@
     <button class="brand-btn" id="homeBrandBtn" type="button" aria-label="目次へ戻る">
       <div class="sun g" aria-hidden="true" data-g="wedjat sun wedjat"></div>
       <h1>ナイルの星詠</h1>
-      <p class="tagline">ヘカ（魔術）の書 ― 16柱の神々と星暦が、あなたの魂を呼び覚ます</p>
+      <p class="tagline">ヘカ（魔術）と星暦の書</p>
     </button>
   </header>
 
   <!-- 目次 -->
   <section class="screen active" id="s-home">
-    <!-- 今日の古代エジプト暦スリムバー -->
-    <button class="today-ticker" id="homeTodayBar" type="button" data-go="s-daily">
-      <span class="ticker-ico g" id="homeTickerGlyph" aria-hidden="true"></span>
-      <span class="ticker-body">
-        <strong id="homeTickerDate">今日の星暦を読み込み中…</strong>
-        <small id="homeTickerMeta"></small>
+    <!-- 今日の暦：静かな1行のヘッダー罫線 -->
+    <button class="dateline" id="homeTodayBar" type="button" data-go="s-daily">
+      <span class="dateline-main">
+        <span class="dateline-ico g" id="homeTickerGlyph" aria-hidden="true"></span>
+        <span id="homeTickerDate">今日の星暦を読み込み中…</span>
       </span>
-      <span class="ticker-cta">星暦へ →</span>
+      <span class="dateline-meta" id="homeTickerMeta"></span>
     </button>
 
-    <!-- 保存済みプロフィール（コンパクト横長カード） -->
-    <div class="card dark saved-banner" id="savedBanner" hidden>
-      <div class="saved-row">
-        <div class="saved-head">
-          <div class="medal xs-home"><span class="g" id="savedBig" aria-hidden="true"></span></div>
-          <div class="saved-info">
-            <div class="saved-kicker">保存された魂の記録</div>
-            <strong id="savedTitle"></strong>
-            <div class="saved-slots" id="savedSub"></div>
-          </div>
+    <!-- 保存済みプロフィール（控えめな記録帯） -->
+    <div class="saved-strip" id="savedBanner" hidden>
+      <div class="saved-head">
+        <span class="saved-glyph g" id="savedBig" aria-hidden="true"></span>
+        <div class="saved-info">
+          <strong id="savedTitle"></strong>
+          <div class="saved-slots" id="savedSub"></div>
         </div>
-        <div class="saved-actions">
-          <button class="btn sm-btn" type="button" id="resumeResultBtn">魂の書を見る</button>
-          <button class="text-link" type="button" id="clearProfileBtn">記録を消す</button>
-        </div>
+      </div>
+      <div class="saved-actions">
+        <button class="btn sm-btn" type="button" id="resumeResultBtn">魂の書を開く</button>
+        <button class="text-link" type="button" id="clearProfileBtn">消去</button>
       </div>
     </div>
 
-    <!-- 主役：守護神診断スポットライト -->
-    <button class="hero-feature" type="button" data-go="s-start">
-      <span class="hf-emblem">
-        <span class="g" aria-hidden="true" data-g="feather"></span>
-      </span>
-      <span class="hf-body">
-        <span class="hf-kicker">MAIN DIAGNOSIS ・ まずはここから</span>
-        <strong>守護神診断 ― 魂の五要素</strong>
-        <span class="hf-desc">16柱の神々から、あなたの守護神・カルトゥーシュ・護符を読み解きます。</span>
-        <span class="hf-tags">
-          <span>12問・約2分〜</span>
-          <span>カードPNG保存</span>
-          <span>相性招待つき</span>
-        </span>
-      </span>
-      <span class="hf-cta" aria-hidden="true">診断する →</span>
-    </button>
-
-    <!-- グループ1：いまを占う（3列） -->
-    <div class="home-sec-head">
-      <span class="g" data-g="star" aria-hidden="true"></span>
-      <span>いまを占う</span>
-    </div>
-    <div class="menu-grid three">
-      <button class="mcard vcard" type="button" data-go="s-daily">
-        <span class="mcard-ico g" aria-hidden="true" data-g="star"></span>
-        <span class="mcard-text">
-          <strong>今日の星暦</strong>
-          <small>古代暦の今日と朝・昼・夕の吉凶</small>
-        </span>
-        <span class="mcard-chev" aria-hidden="true">›</span>
-      </button>
-      <button class="mcard vcard" type="button" data-go="s-oracle">
-        <span class="mcard-ico g" aria-hidden="true" data-g="boat"></span>
-        <span class="mcard-text">
-          <strong>オストラコン神託</strong>
-          <small>陶片と聖船で可否・二択を占う</small>
-        </span>
-        <span class="mcard-chev" aria-hidden="true">›</span>
-      </button>
-      <button class="mcard vcard" type="button" data-go="s-duat">
-        <span class="mcard-ico g" aria-hidden="true" data-g="horizon"></span>
-        <span class="mcard-text">
-          <strong>冥界十二時の占い</strong>
-          <small>投げ棒で夜の十二の門を引く</small>
-        </span>
-        <span class="mcard-chev" aria-hidden="true">›</span>
-      </button>
+    <!-- 主役：守護神診断 -->
+    <div class="lead-block">
+      <div class="lead-head">
+        <span class="lead-ico g" aria-hidden="true" data-g="feather"></span>
+        <div>
+          <h2>守護神診断</h2>
+          <p>問いに答えて、16柱の神々からあなたの守護神と五つの魂を読み解きます。</p>
+        </div>
+      </div>
+      <button class="btn" type="button" data-go="s-start">診断をはじめる</button>
     </div>
 
-    <!-- グループ2：巡る・創る・知る（2×2 横長カード） -->
-    <div class="home-sec-head">
-      <span class="g" data-g="ankh" aria-hidden="true"></span>
-      <span>巡る・創る・知る</span>
+    <!-- 目次リスト：占う -->
+    <div class="toc-group">
+      <h3 class="toc-label">占う</h3>
+      <ul class="toc-list">
+        <li>
+          <button type="button" data-go="s-daily">
+            <span class="toc-ico g" aria-hidden="true" data-g="star"></span>
+            <span class="toc-text"><strong>今日の星暦</strong><small>古代エジプト暦の今日と、朝・昼・夕の吉凶</small></span>
+            <span class="toc-arrow" aria-hidden="true">→</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-go="s-oracle">
+            <span class="toc-ico g" aria-hidden="true" data-g="boat"></span>
+            <span class="toc-text"><strong>オストラコン神託</strong><small>陶片に問いを記し、聖船の進退で可否・二択を占う</small></span>
+            <span class="toc-arrow" aria-hidden="true">→</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-go="s-duat">
+            <span class="toc-ico g" aria-hidden="true" data-g="horizon"></span>
+            <span class="toc-text"><strong>冥界十二時の占い</strong><small>セネトの投げ棒を振り、夜の十二の門から導きを引く</small></span>
+            <span class="toc-arrow" aria-hidden="true">→</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-go="s-compat">
+            <span class="toc-ico g" aria-hidden="true" data-g="shen"></span>
+            <span class="toc-text"><strong>相性占い</strong><small>二人の守護神の神話での間柄と、四つの軸の重なり</small></span>
+            <span class="toc-arrow" aria-hidden="true">→</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-go="s-dream">
+            <span class="toc-ico g" aria-hidden="true" data-g="moon"></span>
+            <span class="toc-text"><strong>夢占い ―「夢の書」</strong><small>三千年前のパピルス32項目の検索と、悪夢祓いの儀式</small></span>
+            <span class="toc-arrow" aria-hidden="true">→</span>
+          </button>
+        </li>
+      </ul>
     </div>
-    <div class="menu-grid two">
-      <button class="mcard hcard" type="button" data-go="s-compat">
-        <span class="mcard-ico g" aria-hidden="true" data-g="shen"></span>
-        <span class="mcard-text">
-          <strong>相性占い</strong>
-          <small>神話での間柄と四つの軸で二人を占う</small>
-        </span>
-        <span class="mcard-chev" aria-hidden="true">›</span>
-      </button>
-      <button class="mcard hcard" type="button" data-go="s-dream">
-        <span class="mcard-ico g" aria-hidden="true" data-g="moon"></span>
-        <span class="mcard-text">
-          <strong>夢占い「夢の書」</strong>
-          <small>32項目の検索と、悪夢祓いの儀式</small>
-        </span>
-        <span class="mcard-chev" aria-hidden="true">›</span>
-      </button>
-      <button class="mcard hcard" type="button" data-go="s-talisman">
-        <span class="mcard-ico g" aria-hidden="true" data-g="tyet"></span>
-        <span class="mcard-text">
-          <strong>護符づくり</strong>
-          <small>願いを選び、名を刻んだ護符をPNG保存</small>
-        </span>
-        <span class="mcard-chev" aria-hidden="true">›</span>
-      </button>
-      <button class="mcard hcard" type="button" data-go="s-gods">
-        <span class="mcard-ico g" aria-hidden="true" data-g="thoth"></span>
-        <span class="mcard-text">
-          <strong>神々の図鑑</strong>
-          <small>全16柱の役割・象徴・神話のつながり</small>
-        </span>
-        <span class="mcard-chev" aria-hidden="true">›</span>
-      </button>
+
+    <!-- 目次リスト：つくる・知る -->
+    <div class="toc-group">
+      <h3 class="toc-label">つくる・知る</h3>
+      <ul class="toc-list">
+        <li>
+          <button type="button" data-go="s-talisman">
+            <span class="toc-ico g" aria-hidden="true" data-g="tyet"></span>
+            <span class="toc-text"><strong>護符づくり</strong><small>願いを選び、真の名を刻んだ護符を画像で保存</small></span>
+            <span class="toc-arrow" aria-hidden="true">→</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-go="s-gods">
+            <span class="toc-ico g" aria-hidden="true" data-g="thoth"></span>
+            <span class="toc-text"><strong>神々の図鑑</strong><small>16柱の守護神の役割・象徴・信仰の地・神話のつながり</small></span>
+            <span class="toc-arrow" aria-hidden="true">→</span>
+          </button>
+        </li>
+      </ul>
     </div>
   </section>
 
@@ -173,7 +153,6 @@
       <label for="name">名前（ひらがな・カタカナ・ローマ字）</label>
       <input type="text" id="name" maxlength="20" placeholder="例：はなこ / Hanako" autocomplete="off">
       <div class="live-preview" id="liveCartBox" hidden>
-        <div class="live-preview-label">リアルタイム・カルトゥーシュ</div>
         <div class="cartouche sm g" id="liveCartGlyphs"></div>
         <div class="note" id="liveCartRoman"></div>
       </div>
@@ -214,66 +193,52 @@
           <button type="button" data-v="-1" aria-label="ややBに近い"><span>B</span></button>
           <button type="button" data-v="-2" aria-label="Bにとても近い"><span>B強</span></button>
         </div>
-        <div class="scale-lab" aria-hidden="true"><span>Aにとても近い</span><span>どちらとも</span><span>Bにとても近い</span></div>
+        <div class="scale-lab" aria-hidden="true"><span>Aに近い</span><span>どちらとも</span><span>Bに近い</span></div>
       </div>
       <div class="quiz-foot">
         <button class="back" type="button" id="backBtn">← 前の問いに戻る</button>
-        <span class="kbd-hint" aria-hidden="true">キー 1〜5 で選択 ／ ← で戻る</span>
+        <span class="kbd-hint" aria-hidden="true">1〜5キーで選択 ／ ←で戻る</span>
       </div>
     </div>
   </section>
 
-  <!-- 診断：計量（本格SVG天秤・インタラクティブ） -->
+  <!-- 診断：計量（SVG天秤・インタラクティブ） -->
   <section class="screen" id="s-weigh">
     <div class="card">
       <h2><span class="g" data-g="feather"></span>二柱のマアトの間 ― 心臓の計量</h2>
       <div class="scale-svg-wrap waiting" id="scaleWrap" aria-hidden="true">
         <svg id="weighSvg" viewBox="0 0 320 220" width="320" height="220" role="presentation">
-          <defs>
-            <linearGradient id="bronzeGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#694c1f"/>
-              <stop offset="50%" stop-color="#c99a3b"/>
-              <stop offset="100%" stop-color="#5c4119"/>
-            </linearGradient>
-            <linearGradient id="panGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#e2b84a"/>
-              <stop offset="100%" stop-color="#9c721f"/>
-            </linearGradient>
-          </defs>
           <!-- 台座と支柱 -->
-          <path d="M116 206 L204 206 L194 194 L126 194 Z" fill="url(#bronzeGrad)" stroke="#2c1f0e" stroke-width="1.5"/>
-          <rect x="155" y="42" width="10" height="154" rx="2" fill="url(#bronzeGrad)" stroke="#2c1f0e" stroke-width="1.4"/>
+          <path d="M118 206 L202 206 L194 195 L126 195 Z" fill="#1f1a14"/>
+          <rect x="157" y="42" width="6" height="154" fill="#1f1a14"/>
           <!-- 支柱の平衡目印 -->
-          <polygon points="160,114 155,123 165,123" fill="#9c2f1b"/>
-          <!-- 頂上のマアトの装飾 -->
-          <circle cx="160" cy="36" r="10" fill="#16204a" stroke="#e2b84a" stroke-width="2.5"/>
-          <circle cx="160" cy="36" r="3.5" fill="#f3dc9a"/>
+          <polygon points="160,114 155,122 165,122" fill="#9b331e"/>
+          <!-- 支点 -->
+          <circle cx="160" cy="37" r="7" fill="#faf7ef" stroke="#1f1a14" stroke-width="2"/>
+          <circle cx="160" cy="37" r="2.2" fill="#9b331e"/>
 
           <!-- 揺れる天秤の梁グループ -->
           <g class="svg-beam" id="beam">
-            <!-- 平衡指針 -->
-            <line x1="160" y1="44" x2="160" y2="108" stroke="#9c2f1b" stroke-width="2.5" stroke-linecap="round"/>
-            <circle cx="160" cy="108" r="3" fill="#9c2f1b"/>
-            <!-- 梁本体 -->
-            <path d="M52 44 Q160 36 268 44 Q160 49 52 44 Z" fill="url(#bronzeGrad)" stroke="#2c1f0e" stroke-width="1.4"/>
-            <circle cx="54" cy="44" r="4.5" fill="#e2b84a" stroke="#2c1f0e" stroke-width="1.2"/>
-            <circle cx="266" cy="44" r="4.5" fill="#e2b84a" stroke="#2c1f0e" stroke-width="1.2"/>
+            <line x1="160" y1="44" x2="160" y2="108" stroke="#9b331e" stroke-width="2" stroke-linecap="round"/>
+            <line x1="54" y1="44" x2="266" y2="44" stroke="#1f1a14" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="54" cy="44" r="3.5" fill="#1f1a14"/>
+            <circle cx="266" cy="44" r="3.5" fill="#1f1a14"/>
 
-            <!-- 左の皿（心臓・重力で垂直を保つ） -->
+            <!-- 左の皿（心臓） -->
             <g class="svg-pan svg-pan-l">
-              <line x1="54" y1="48" x2="26" y2="132" stroke="#6a5026" stroke-width="1.5"/>
-              <line x1="54" y1="48" x2="54" y2="134" stroke="#6a5026" stroke-width="1.2" opacity="0.65"/>
-              <line x1="54" y1="48" x2="82" y2="132" stroke="#6a5026" stroke-width="1.5"/>
-              <path d="M22 132 Q54 152 86 132 Z" fill="url(#panGrad)" stroke="#2c1f0e" stroke-width="1.5"/>
+              <line x1="54" y1="46" x2="26" y2="132" stroke="#6e6252" stroke-width="1.2"/>
+              <line x1="54" y1="46" x2="54" y2="134" stroke="#6e6252" stroke-width="1" opacity="0.5"/>
+              <line x1="54" y1="46" x2="82" y2="132" stroke="#6e6252" stroke-width="1.2"/>
+              <path d="M22 132 Q54 149 86 132 Z" fill="#d5cab4" stroke="#1f1a14" stroke-width="1.5"/>
               <text x="54" y="124" text-anchor="middle" class="g svg-heart-glyph" id="svgHeartGlyph"></text>
             </g>
 
-            <!-- 右の皿（マアトの羽根・重力で垂直を保つ） -->
+            <!-- 右の皿（マアトの羽根） -->
             <g class="svg-pan svg-pan-r">
-              <line x1="266" y1="48" x2="238" y2="132" stroke="#6a5026" stroke-width="1.5"/>
-              <line x1="266" y1="48" x2="266" y2="134" stroke="#6a5026" stroke-width="1.2" opacity="0.65"/>
-              <line x1="266" y1="48" x2="294" y2="132" stroke="#6a5026" stroke-width="1.5"/>
-              <path d="M234 132 Q266 152 298 132 Z" fill="url(#panGrad)" stroke="#2c1f0e" stroke-width="1.5"/>
+              <line x1="266" y1="46" x2="238" y2="132" stroke="#6e6252" stroke-width="1.2"/>
+              <line x1="266" y1="46" x2="266" y2="134" stroke="#6e6252" stroke-width="1" opacity="0.5"/>
+              <line x1="266" y1="46" x2="294" y2="132" stroke="#6e6252" stroke-width="1.2"/>
+              <path d="M234 132 Q266 149 298 132 Z" fill="#d5cab4" stroke="#1f1a14" stroke-width="1.5"/>
               <text x="266" y="124" text-anchor="middle" class="g svg-feather-glyph" id="svgFeatherGlyph"></text>
             </g>
           </g>
@@ -303,12 +268,12 @@
       <div class="god" id="rGod"></div>
       <div class="title" id="rTitle"></div>
       <div class="soul-nav" id="soulNav" aria-label="魂の五要素"></div>
-      <p class="hero-note">古代エジプトでは人の魂は「バー・イブ・レン・カー・シュト」など複数の要素から成ると考えられました。あなたの魂の書を五つの章で読み解きます。</p>
+      <p class="hero-note">古代エジプトでは人の魂は「バー・イブ・レン・カー・シュト」の要素から成ると考えられました。</p>
     </div>
 
     <!-- ① バー -->
     <div class="card" id="soul-ba">
-      <div class="soul-tag"><span class="g" data-g="ba"></span>第一の魂：バー（魂の飛翔・個性）</div>
+      <div class="soul-tag"><span class="g" data-g="ba"></span>一、バー（魂の飛翔・個性）</div>
       <h2><span class="g" data-g="sun"></span>守護神が授けるかたち</h2>
       <p id="rDesc"></p>
       <dl>
@@ -325,7 +290,7 @@
 
     <!-- ② イブ -->
     <div class="card" id="soul-ib">
-      <div class="soul-tag"><span class="g" data-g="heart"></span>第二の魂：イブ（心臓・天秤の傾き）</div>
+      <div class="soul-tag"><span class="g" data-g="heart"></span>二、イブ（心臓・天秤の傾き）</div>
       <h2><span class="g" data-g="feather"></span>四つの軸の読み解き</h2>
       <div id="rAxes"></div>
       <dl id="rDetail"></dl>
@@ -333,7 +298,7 @@
 
     <!-- ③ レン -->
     <div class="card" id="soul-ren">
-      <div class="soul-tag"><span class="g" data-g="ren"></span>第三の魂：レン（真の名）</div>
+      <div class="soul-tag"><span class="g" data-g="ren"></span>三、レン（真の名）</div>
       <h2><span class="g" data-g="shen"></span>真の名のカルトゥーシュ</h2>
       <div class="center">
         <div class="cartouche g" id="rCart"></div>
@@ -345,7 +310,7 @@
 
     <!-- ④ カー -->
     <div class="card" id="soul-ka">
-      <div class="soul-tag"><span class="g" data-g="ka"></span>第四の魂：カー（生命力・生まれの星と守り）</div>
+      <div class="soul-tag"><span class="g" data-g="ka"></span>四、カー（生命力・生まれの星と守り）</div>
       <h2><span class="g" data-g="star"></span>生まれの暦と星</h2>
       <p><strong id="rCal"></strong></p>
       <p id="rCalFact" class="note"></p>
@@ -367,7 +332,7 @@
 
     <!-- ⑤ シュト -->
     <div class="card" id="soul-sheut">
-      <div class="soul-tag"><span class="g" data-g="sheut"></span>第五の魂：シュト（影・試練と成長の鍵）</div>
+      <div class="soul-tag"><span class="g" data-g="sheut"></span>五、シュト（影・試練と成長の鍵）</div>
       <h2><span class="g" data-g="night"></span>あなたの影と向き合う</h2>
       <p class="note">古代エジプトでは、影（シュト）もまた魂に欠かせない一部と考えられました。光が強いほど影も濃くなります。</p>
       <dl>
@@ -383,26 +348,26 @@
       <p class="note" id="rToday"></p>
       <div class="day" id="rDay"></div>
       <p id="rOracle"></p>
-      <p class="note">古代エジプトには一日を三つに分けて吉凶を記した暦がありました。毎日の運勢は「今日の星暦」からいつでも見られます。</p>
+      <p class="note">古代エジプトには一日を三つに分けて吉凶を記した暦がありました。毎日の運勢は「星暦」からいつでも見られます。</p>
     </div>
 
-    <!-- 保存・共有ドック -->
-    <div class="card dark action-dock">
+    <!-- 保存・共有 -->
+    <div class="card action-dock">
       <div class="dock-head">魂の記録を保存・共有する</div>
       <button class="btn" type="button" id="saveGodImgBtn">守護神カードを見る・保存（PNG）</button>
       <div class="btnrow">
-        <button class="btn ghost" type="button" id="inviteCompatBtn">相性招待リンクをコピー</button>
-        <button class="btn ghost" type="button" id="copyBtn">テキストでコピー</button>
+        <button class="btn plain" type="button" id="inviteCompatBtn">相性招待リンクをコピー</button>
+        <button class="btn plain" type="button" id="copyBtn">テキストでコピー</button>
       </div>
       <div class="share-msg" id="resultShareMsg" aria-live="polite"></div>
-      <hr class="dock-sep">
+      <hr class="sep">
       <div class="btnrow">
-        <button class="btn ghost" type="button" data-go="s-compat">相性を占う</button>
-        <button class="btn ghost" type="button" data-go="s-talisman">護符をつくる</button>
+        <button class="btn plain" type="button" data-go="s-compat">相性を占う</button>
+        <button class="btn plain" type="button" data-go="s-talisman">護符をつくる</button>
       </div>
       <div class="btnrow">
-        <button class="btn ghost" type="button" data-go="s-daily">今日の星暦を見る</button>
-        <button class="btn ghost" type="button" data-go="s-start">もう一度占う</button>
+        <button class="btn plain" type="button" data-go="s-daily">今日の星暦を見る</button>
+        <button class="btn plain" type="button" data-go="s-start">もう一度占う</button>
       </div>
     </div>
   </section>
@@ -414,9 +379,10 @@
       <div class="daily-glyph g" id="dSeasonGlyph" aria-hidden="true"></div>
       <div class="daily-title" id="dEgyptDate"></div>
       <div class="daily-sub" id="dMonthFact"></div>
-      <div class="daily-pills">
-        <span class="pill-tag" id="dMoon"></span>
-        <span class="pill-tag gold" id="dFestBadge"></span>
+      <div class="daily-meta">
+        <span id="dMoon"></span>
+        <span aria-hidden="true">／</span>
+        <span id="dFestBadge"></span>
       </div>
     </div>
 
@@ -527,9 +493,9 @@
       </div>
 
       <div class="duat-axis-labels" aria-hidden="true">
-        <span>西の門（第1時）</span>
-        <span>真夜中（第6時）</span>
-        <span>暁の再生（第12時）</span>
+        <span>西の門（1）</span>
+        <span>真夜中（6）</span>
+        <span>暁の再生（12）</span>
       </div>
       <div class="duat-track" id="duatTrack" aria-label="冥界の十二の時"></div>
 
@@ -560,7 +526,7 @@
   <!-- 相性占い -->
   <section class="screen" id="s-compat">
     <div class="card dark invite-banner" id="compatInviteBanner" hidden>
-      <div class="saved-kicker">相性占いの招待が届きました</div>
+      <div class="invite-kicker">相性占いの招待</div>
       <p id="compatInviteText"></p>
     </div>
     <div class="card">
@@ -574,13 +540,13 @@
       <div class="err" id="cErr" role="alert"></div>
       <button class="btn" type="button" id="compatBtn">二人の相性を占う</button>
       <button class="btn plain" type="button" id="compatShareSelfBtn">一人目の招待リンクをコピーする</button>
-      <div class="share-msg dark-ink" id="compatShareMsg" aria-live="polite"></div>
+      <div class="share-msg" id="compatShareMsg" aria-live="polite"></div>
     </div>
     <div id="compatOut" hidden>
       <div class="card dark center">
         <div class="pair-hero" id="cHero"></div>
         <div class="score"><span id="cScore"></span><small>%</small></div>
-        <div id="cRank" style="color:#f3dc9a;letter-spacing:.1em"></div>
+        <div id="cRank" class="compat-rank"></div>
       </div>
       <div class="card">
         <h2><span class="g" data-g="roll"></span>神話での間柄</h2>
@@ -597,8 +563,8 @@
         <div class="center" id="cCarts"></div>
         <p id="cNameNote"></p>
       </div>
-      <button class="btn ghost" type="button" id="copyCompatBtn">相性占いの結果をコピーする</button>
-      <p class="note center" style="color:#a9a58f;margin-top:10px">神話での間柄は伝承に基づきます。相性の数値と読み解きは本作の創作です。</p>
+      <button class="btn plain" type="button" id="copyCompatBtn">相性占いの結果をコピーする</button>
+      <p class="note center" style="margin-top:10px">神話での間柄は伝承に基づきます。相性の数値と読み解きは本作の創作です。</p>
     </div>
   </section>
 
@@ -655,7 +621,6 @@
       <label for="tName">刻む名前（ひらがな・カタカナ・ローマ字）</label>
       <input type="text" id="tName" maxlength="20" placeholder="例：はなこ / Hanako" autocomplete="off">
       <div class="live-preview" id="tLiveCartBox" hidden>
-        <div class="live-preview-label">刻まれるカルトゥーシュ</div>
         <div class="cartouche sm g" id="tLiveCartGlyphs"></div>
       </div>
       <fieldset class="pills two wish-pills" id="wishList"><legend>願いと護符</legend></fieldset>
@@ -672,7 +637,7 @@
         <small>アンク・ウジャ・セネブ</small>
       </div>
       <button class="btn" type="button" id="saveTalismanImgBtn">護符の画像を見る・保存（PNG）</button>
-      <div class="share-msg dark-ink" id="talismanSaveMsg" aria-live="polite"></div>
+      <div class="share-msg" id="talismanSaveMsg" aria-live="polite"></div>
       <dl>
         <dt>かたち</dt><dd id="tDesc"></dd>
         <dt>色</dt><dd id="tColor"></dd>
@@ -717,7 +682,7 @@
     </div>
     <div class="modal-foot">
       <button type="button" class="btn" id="imgModalDownload">PNG画像をダウンロード</button>
-      <button type="button" class="btn ghost" id="imgModalCloseBtn">閉じる</button>
+      <button type="button" class="btn plain" id="imgModalCloseBtn">閉じる</button>
     </div>
   </div>
 </div>
