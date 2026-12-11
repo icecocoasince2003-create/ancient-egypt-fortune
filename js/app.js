@@ -562,7 +562,7 @@
       sub.appendChild(el('span', 'mini-slot ' + (s.good ? 'good' : 'bad'), s.mark));
     });
     clearConfirmArmed = false;
-    $('clearProfileBtn').textContent = 'この端末の記録を消す';
+    $('clearProfileBtn').textContent = '記録を消す';
   }
 
   // ---------- 診断開始：リアルタイムプレビュー ----------
@@ -1603,11 +1603,11 @@
   $('clearProfileBtn').addEventListener('click', function () {
     if (!clearConfirmArmed) {
       clearConfirmArmed = true;
-      this.textContent = '本当に記録を消す？（もう一度タップ）';
+      this.textContent = '本当に消す？（再タップ）';
       clearTimeout(clearConfirmTimer);
       clearConfirmTimer = setTimeout(function () {
         clearConfirmArmed = false;
-        $('clearProfileBtn').textContent = 'この端末の記録を消す';
+        $('clearProfileBtn').textContent = '記録を消す';
       }, 4000);
       return;
     }

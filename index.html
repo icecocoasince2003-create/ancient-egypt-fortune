@@ -46,98 +46,121 @@
 
   <!-- 目次 -->
   <section class="screen active" id="s-home">
-    <!-- 今日の古代エジプト暦ティッカー -->
+    <!-- 今日の古代エジプト暦スリムバー -->
     <button class="today-ticker" id="homeTodayBar" type="button" data-go="s-daily">
       <span class="ticker-ico g" id="homeTickerGlyph" aria-hidden="true"></span>
       <span class="ticker-body">
         <strong id="homeTickerDate">今日の星暦を読み込み中…</strong>
         <small id="homeTickerMeta"></small>
       </span>
-      <span class="ticker-arrow" aria-hidden="true">→</span>
+      <span class="ticker-cta">星暦へ →</span>
     </button>
 
-    <!-- 保存済みプロフィールバナー -->
+    <!-- 保存済みプロフィール（コンパクト横長カード） -->
     <div class="card dark saved-banner" id="savedBanner" hidden>
-      <div class="saved-head">
-        <div class="medal sm"><span class="g" id="savedBig" aria-hidden="true"></span></div>
-        <div class="saved-info">
-          <div class="saved-kicker">保存された魂の記録</div>
-          <strong id="savedTitle"></strong>
-          <div class="saved-slots" id="savedSub"></div>
+      <div class="saved-row">
+        <div class="saved-head">
+          <div class="medal xs-home"><span class="g" id="savedBig" aria-hidden="true"></span></div>
+          <div class="saved-info">
+            <div class="saved-kicker">保存された魂の記録</div>
+            <strong id="savedTitle"></strong>
+            <div class="saved-slots" id="savedSub"></div>
+          </div>
         </div>
-      </div>
-      <div class="btnrow">
-        <button class="btn" type="button" id="resumeResultBtn">魂の書を見る</button>
-        <button class="btn ghost" type="button" data-go="s-daily">今日の星暦を見る</button>
-      </div>
-      <div class="saved-foot">
-        <button class="text-link" type="button" id="clearProfileBtn">この端末の記録を消す</button>
+        <div class="saved-actions">
+          <button class="btn sm-btn" type="button" id="resumeResultBtn">魂の書を見る</button>
+          <button class="text-link" type="button" id="clearProfileBtn">記録を消す</button>
+        </div>
       </div>
     </div>
 
-    <div class="menu">
-      <button class="main" type="button" data-go="s-start">
-        <span class="ico g" aria-hidden="true" data-g="feather"></span>
-        <span class="menu-text">
-          <span class="menu-badge main-badge">メイン診断</span>
-          <strong>守護神診断</strong>
-          <small>問いに答えて、16柱の神々からあなたの守護神と「魂の五要素」を読み解きます。PNGカード保存・相性招待つき。</small>
+    <!-- 主役：守護神診断スポットライト -->
+    <button class="hero-feature" type="button" data-go="s-start">
+      <span class="hf-emblem">
+        <span class="g" aria-hidden="true" data-g="feather"></span>
+      </span>
+      <span class="hf-body">
+        <span class="hf-kicker">MAIN DIAGNOSIS ・ まずはここから</span>
+        <strong>守護神診断 ― 魂の五要素</strong>
+        <span class="hf-desc">16柱の神々から、あなたの守護神・カルトゥーシュ・護符を読み解きます。</span>
+        <span class="hf-tags">
+          <span>12問・約2分〜</span>
+          <span>カードPNG保存</span>
+          <span>相性招待つき</span>
         </span>
+      </span>
+      <span class="hf-cta" aria-hidden="true">診断する →</span>
+    </button>
+
+    <!-- グループ1：いまを占う（3列） -->
+    <div class="home-sec-head">
+      <span class="g" data-g="star" aria-hidden="true"></span>
+      <span>いまを占う</span>
+    </div>
+    <div class="menu-grid three">
+      <button class="mcard vcard" type="button" data-go="s-daily">
+        <span class="mcard-ico g" aria-hidden="true" data-g="star"></span>
+        <span class="mcard-text">
+          <strong>今日の星暦</strong>
+          <small>古代暦の今日と朝・昼・夕の吉凶</small>
+        </span>
+        <span class="mcard-chev" aria-hidden="true">›</span>
       </button>
-      <button type="button" data-go="s-daily">
-        <span class="menu-top">
-          <span class="ico g" aria-hidden="true" data-g="star"></span>
-          <span class="menu-badge">毎日</span>
+      <button class="mcard vcard" type="button" data-go="s-oracle">
+        <span class="mcard-ico g" aria-hidden="true" data-g="boat"></span>
+        <span class="mcard-text">
+          <strong>オストラコン神託</strong>
+          <small>陶片と聖船で可否・二択を占う</small>
         </span>
-        <strong>今日の星暦</strong>
-        <small>古代エジプト暦の今日と、朝・昼・夕の吉凶・祭日。</small>
+        <span class="mcard-chev" aria-hidden="true">›</span>
       </button>
-      <button type="button" data-go="s-oracle">
-        <span class="menu-top">
-          <span class="ico g" aria-hidden="true" data-g="boat"></span>
-          <span class="menu-badge">二択・可否</span>
+      <button class="mcard vcard" type="button" data-go="s-duat">
+        <span class="mcard-ico g" aria-hidden="true" data-g="horizon"></span>
+        <span class="mcard-text">
+          <strong>冥界十二時の占い</strong>
+          <small>投げ棒で夜の十二の門を引く</small>
         </span>
-        <strong>オストラコン神託</strong>
-        <small>陶片に問いを記し、神々の聖船の進退で占います。</small>
+        <span class="mcard-chev" aria-hidden="true">›</span>
       </button>
-      <button type="button" data-go="s-duat">
-        <span class="menu-top">
-          <span class="ico g" aria-hidden="true" data-g="horizon"></span>
-          <span class="menu-badge">おみくじ</span>
+    </div>
+
+    <!-- グループ2：巡る・創る・知る（2×2 横長カード） -->
+    <div class="home-sec-head">
+      <span class="g" data-g="ankh" aria-hidden="true"></span>
+      <span>巡る・創る・知る</span>
+    </div>
+    <div class="menu-grid two">
+      <button class="mcard hcard" type="button" data-go="s-compat">
+        <span class="mcard-ico g" aria-hidden="true" data-g="shen"></span>
+        <span class="mcard-text">
+          <strong>相性占い</strong>
+          <small>神話での間柄と四つの軸で二人を占う</small>
         </span>
-        <strong>冥界十二時の占い</strong>
-        <small>セネトの投げ棒を振り、夜の十二の門から導きを引く。</small>
+        <span class="mcard-chev" aria-hidden="true">›</span>
       </button>
-      <button type="button" data-go="s-compat">
-        <span class="menu-top">
-          <span class="ico g" aria-hidden="true" data-g="shen"></span>
-          <span class="menu-badge">二人で</span>
+      <button class="mcard hcard" type="button" data-go="s-dream">
+        <span class="mcard-ico g" aria-hidden="true" data-g="moon"></span>
+        <span class="mcard-text">
+          <strong>夢占い「夢の書」</strong>
+          <small>32項目の検索と、悪夢祓いの儀式</small>
         </span>
-        <strong>相性占い</strong>
-        <small>二人の守護神の、神話での間柄と四軸から占います。</small>
+        <span class="mcard-chev" aria-hidden="true">›</span>
       </button>
-      <button type="button" data-go="s-dream">
-        <span class="menu-top">
-          <span class="ico g" aria-hidden="true" data-g="moon"></span>
-          <span class="menu-badge">32項目</span>
+      <button class="mcard hcard" type="button" data-go="s-talisman">
+        <span class="mcard-ico g" aria-hidden="true" data-g="tyet"></span>
+        <span class="mcard-text">
+          <strong>護符づくり</strong>
+          <small>願いを選び、名を刻んだ護符をPNG保存</small>
         </span>
-        <strong>夢占い</strong>
-        <small>三千年前の「夢の書」の検索と、悪夢祓いの儀式。</small>
+        <span class="mcard-chev" aria-hidden="true">›</span>
       </button>
-      <button type="button" data-go="s-talisman">
-        <span class="menu-top">
-          <span class="ico g" aria-hidden="true" data-g="tyet"></span>
-          <span class="menu-badge">画像保存</span>
+      <button class="mcard hcard" type="button" data-go="s-gods">
+        <span class="mcard-ico g" aria-hidden="true" data-g="thoth"></span>
+        <span class="mcard-text">
+          <strong>神々の図鑑</strong>
+          <small>全16柱の役割・象徴・神話のつながり</small>
         </span>
-        <strong>護符づくり</strong>
-        <small>願いを選び、名を刻んだ自分だけの護符をPNG保存。</small>
-      </button>
-      <button class="main compact" type="button" data-go="s-gods">
-        <span class="ico g" aria-hidden="true" data-g="thoth"></span>
-        <span class="menu-text">
-          <strong>神々の図鑑 <span class="menu-badge inline">全16柱</span></strong>
-          <small>役割・象徴・信仰の中心地・影の兆し・神話でのつながり。</small>
-        </span>
+        <span class="mcard-chev" aria-hidden="true">›</span>
       </button>
     </div>
   </section>
