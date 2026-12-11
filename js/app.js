@@ -897,7 +897,7 @@
     };
 
     state.summary = [
-      '【古代エジプト占い ― 魂の書】',
+      '【ナイルの星詠 ― 魂の書】',
       profile.name + ' さんの守護神（バー）：' + t.god + '（' + res.code + '型）― ' + t.title,
       subLine,
       '護符（カー）：' + am.name,
@@ -1272,7 +1272,7 @@
     }
 
     state.compatSummary = [
-      '【古代エジプト占い ― 相性占い】',
+      '【ナイルの星詠 ― 相性占い】',
       (na.name ? na.name + '（' + ta.god + '）' : ta.god) + ' × ' + (nb.name ? nb.name + '（' + tb.god + '）' : tb.god),
       '相性：' + r.score + '% ― ' + r.rank,
       '神話での間柄：' + r.rel.label + '（' + r.rel.text + '）'

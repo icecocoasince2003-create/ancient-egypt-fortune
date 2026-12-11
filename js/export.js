@@ -1,4 +1,4 @@
-/* 古代エジプト占い ― 守護神カード・護符のPNG書き出し（Canvas） */
+/* ナイルの星詠 ― 守護神カード・護符のPNG書き出し（Canvas） */
 window.EGYPT_EXPORT = (function () {
   'use strict';
 
@@ -198,7 +198,7 @@ window.EGYPT_EXPORT = (function () {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#c9c3ab';
     ctx.font = '400 24px ' + SERIF;
-    ctx.fillText('古代エジプト占い ― ヘカの書', W / 2, 94);
+    ctx.fillText('ナイルの星詠 ― 古代エジプト占術の書', W / 2, 94);
 
     ctx.fillStyle = '#7fe0d2';
     ctx.font = '700 28px ' + SERIF;
@@ -475,7 +475,7 @@ window.EGYPT_EXPORT = (function () {
     // 下部タイトル
     ctx.fillStyle = '#c9c3ab';
     ctx.font = '400 22px ' + SERIF;
-    ctx.fillText('古代エジプト占い ― ヘカの書', W / 2, H - 52);
+    ctx.fillText('ナイルの星詠 ― ヘカの書', W / 2, H - 52);
 
     return cv;
   }
