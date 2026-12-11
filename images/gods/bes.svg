@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#faf7ef"/>
+  <g stroke="#1f1a14" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 4枚の羽根冠（ベスの象徴・正面像） -->
+    <path d="M196 198 L180 108 C178 92 204 90 212 108 L224 196 Z" fill="#256e61"/>
+    <path d="M226 196 L220 96 C220 80 248 80 250 96 L252 196 Z" fill="#c49a3c"/>
+    <path d="M260 196 L262 96 C264 80 292 80 292 96 L286 196 Z" fill="#9e351e"/>
+    <path d="M288 196 L300 108 C308 90 334 92 332 108 L316 198 Z" fill="#256e61"/>
+    <rect x="190" y="186" width="132" height="22" rx="6" fill="#24344d"/>
+    <!-- 獅子風のたてがみと丸い耳 -->
+    <circle cx="164" cy="252" r="22" fill="#c49a3c"/>
+    <circle cx="348" cy="252" r="22" fill="#c49a3c"/>
+    <path d="M158 436 L166 356 C172 326 202 314 256 314 C310 314 340 326 346 356 L354 436 Z" fill="#c49a3c"/>
+    <!-- 胸飾り -->
+    <path d="M192 326 C214 366 298 366 320 326 L332 342 C304 388 208 388 180 342 Z" fill="#9e351e"/>
+    <path d="M202 322 C222 354 290 354 310 322 L320 334 C294 370 218 370 192 334 Z" fill="#256e61"/>
+    <!-- 顔（史実通り正面向きの陽気な守り神） -->
+    <ellipse cx="256" cy="262" rx="82" ry="68" fill="#c49a3c"/>
+    <!-- 陽気な眉・大きな目 -->
+    <path d="M200 236 C212 226 228 226 240 234" fill="none" stroke-width="5.5"/>
+    <path d="M272 234 C284 226 300 226 312 236" fill="none" stroke-width="5.5"/>
+    <ellipse cx="222" cy="254" rx="15" ry="12" fill="#fcfaf3"/>
+    <ellipse cx="290" cy="254" rx="15" ry="12" fill="#fcfaf3"/>
+    <circle cx="222" cy="254" r="6.5" fill="#1f1a14" stroke="none"/>
+    <circle cx="290" cy="254" r="6.5" fill="#1f1a14" stroke="none"/>
+    <!-- 丸い鼻・口と出した舌（魔除けの微笑み） -->
+    <ellipse cx="256" cy="272" rx="14" ry="9" fill="#b3842f"/>
+    <path d="M222 292 C238 306 274 306 290 292" fill="none" stroke-width="5.5"/>
+    <path d="M244 298 C244 316 268 316 268 298 Z" fill="#9e351e"/>
+    <!-- 獅子のあごひげ -->
+    <path d="M182 288 C184 328 214 348 256 348 C298 348 328 328 330 288 C314 306 292 316 256 316 C220 316 198 306 182 288 Z" fill="#24344d"/>
+    <!-- 小さな丸い太鼓 -->
+    <circle cx="348" cy="396" r="36" fill="#fcfaf3"/>
+    <circle cx="348" cy="396" r="24" fill="#c49a3c"/>
+    <line x1="158" y1="436" x2="354" y2="436"/>
+  </g>
+</svg>

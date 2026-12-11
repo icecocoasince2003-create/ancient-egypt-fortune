@@ -26,7 +26,11 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0; min-height: 100vh;
   font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
-  color: var(--ink); background: var(--bg);
+  color: var(--ink);
+  background-color: var(--bg);
+  /* 控えめなパピルス繊維の織り目（約3%濃度の縦横繊維） */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg stroke='%238c6f3e' stroke-opacity='.042' stroke-width='1'%3E%3Cpath d='M0 14h180M0 37h180M0 63h180M0 91h180M0 122h180M0 156h180'/%3E%3Cpath d='M22 0v180M58 0v180M96 0v180M138 0v180M169 0v180' stroke-opacity='.028'/%3E%3C/g%3E%3C/svg%3E");
   line-height: 1.85;
   -webkit-font-smoothing: antialiased;
 }
@@ -146,10 +150,13 @@ body.is-sub #soundBtn { position: static; flex: none; }
 .toc-text small { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; line-height: 1.5; }
 .toc-arrow { flex: none; font-size: 15px; color: var(--rule-strong); transition: transform .15s, color .15s; }
 
-/* 共通セクションカード（影なし・1px罫線の紙面） */
+/* 共通セクションカード（影なし・1px罫線・ほのかなパピルス紙面） */
 .card {
   position: relative; padding: 26px 24px; margin-bottom: 18px;
-  background: var(--surface); border: 1px solid var(--rule); border-radius: 2px;
+  background-color: var(--surface);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg stroke='%238c6f3e' stroke-opacity='.032' stroke-width='1'%3E%3Cpath d='M0 18h220M0 52h220M0 89h220M0 131h220M0 174h220M0 206h220'/%3E%3Cpath d='M34 0v220M98 0v220M164 0v220' stroke-opacity='.022'/%3E%3C/g%3E%3C/svg%3E");
+  border: 1px solid var(--rule); border-radius: 2px;
 }
 .card h2 {
   margin: 0 0 14px; font-size: 18px; font-weight: 700; color: var(--rubric); letter-spacing: .1em;
@@ -305,7 +312,59 @@ button { font-family: inherit; cursor: pointer; border-radius: 2px; font-size: 1
 .weigh-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: rgba(155, 51, 30, .45); pointer-events: none; transition: width .06s linear; }
 .weigh-label { position: relative; z-index: 1; }
 
-/* 守護神の図像（回転後光・発光なし、端正な線画紋章） */
+/* 神々のイラストポートレート（丸枠・紙地馴染み・AI発光なし） */
+.god-portrait {
+  border-radius: 50%; overflow: hidden; flex: none;
+  background: #faf7ef; border: 1px solid var(--rule-strong);
+  display: flex; align-items: center; justify-content: center;
+}
+.god-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.god-portrait.lg {
+  width: 168px; height: 168px; margin: 14px auto 14px;
+  border: 2px solid #c7b485; outline: 1px solid rgba(212, 180, 108, .35); outline-offset: 6px;
+}
+.god-portrait.md { width: 108px; height: 108px; border-radius: 2px; }
+.god-portrait.sm { width: 68px; height: 68px; }
+.god-portrait.xs { width: 44px; height: 44px; }
+.card.dark .god-portrait.sm { border-color: rgba(212, 180, 108, .65); margin: 0 auto 8px; }
+.barque-stage .god-portrait.xs { border-color: rgba(212, 180, 108, .65); }
+
+/* 結果画面の静かな登場演出 */
+#s-result.active .hero .god-portrait.lg { animation: portraitIn .65s cubic-bezier(.22, .8, .36, 1) both; }
+#s-result.active .card { animation: cardRise .5s ease both; }
+#s-result.active .card:nth-child(2) { animation-delay: .08s; }
+#s-result.active .card:nth-child(3) { animation-delay: .16s; }
+#s-result.active .card:nth-child(n+4) { animation-delay: .24s; }
+@keyframes portraitIn { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes cardRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.hero-glyph { font-size: 20px; vertical-align: -2px; margin-left: 6px; opacity: .85; }
+.shared-banner { text-align: center; background: var(--surface-sub); }
+.shared-banner p { margin-bottom: 10px; font-size: 14px; }
+
+/* 36のデカン（誕生星）ボックス */
+.decan-box {
+  padding: 16px; margin: 10px 0 16px;
+  background: var(--bg); border: 1px solid var(--rule);
+}
+.decan-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.decan-glyph { font-size: 40px; line-height: 1; color: var(--rubric); min-width: 44px; text-align: center; }
+.decan-num { font-size: 11.5px; color: var(--turq); letter-spacing: .1em; font-weight: 700; }
+.decan-name { display: block; font-size: 18px; color: var(--ink); line-height: 1.35; }
+.decan-box p { margin: 6px 0 0; font-size: 14px; }
+
+/* X・LINE 共有ボタン（落ち着いた装丁トーンに調和） */
+.btn.sns-x { background: #1f1a14; color: #f4efe3; border-color: #1f1a14; font-weight: 400; letter-spacing: .1em; }
+.btn.sns-x:hover { background: #362f26; border-color: #362f26; }
+.btn.sns-line { background: #266b47; color: #f4efe3; border-color: #266b47; font-weight: 400; letter-spacing: .1em; }
+.btn.sns-line:hover { background: #1d5437; border-color: #1d5437; }
+
+/* 図鑑のイラスト付き導入 */
+.god-sum-glyph { font-size: 19px; color: var(--ink-soft); vertical-align: -2px; font-weight: 400; }
+.god-intro { display: flex; gap: 16px; align-items: flex-start; margin: 6px 0 12px; }
+.god-intro p { margin: 0; }
+
+/* 守護神の図像（冥界の門など記号メダル用） */
 .medal {
   width: 144px; height: 144px; margin: 12px auto 14px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
@@ -380,7 +439,8 @@ button { font-family: inherit; cursor: pointer; border-radius: 2px; font-size: 1
 .axis .lab { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
 .axis .lab .on { color: var(--ink); font-weight: 700; }
 .axis .bar { height: 6px; background: var(--bg); border: 1px solid var(--rule); overflow: hidden; display: flex; }
-.axis .bar i { background: var(--brass); } .axis .bar b { background: var(--turq); }
+.axis .bar i { background: var(--brass); transition: width .75s cubic-bezier(.22, .8, .36, 1); }
+.axis .bar b { background: var(--turq); transition: width .75s cubic-bezier(.22, .8, .36, 1); }
 dl { margin: 0; } dt { color: var(--rubric); font-size: 13.5px; font-weight: 700; margin-top: 12px; letter-spacing: .04em; } dd { margin: 2px 0 0; }
 .spell { font-size: 17px; text-align: center; padding: 16px 14px; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); margin: 10px 0; color: var(--ink); letter-spacing: .06em; }
 .row { display: flex; gap: 16px; align-items: center; }
@@ -622,6 +682,8 @@ footer a { color: inherit; }
   .btnrow { grid-template-columns: 1fr; }
   .gods-tools { flex-direction: column; }
   .toggle-all-btn { padding: 9px; }
+  .god-intro { flex-direction: column; align-items: center; }
+  .god-portrait.lg { width: 148px; height: 148px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; }

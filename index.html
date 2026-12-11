@@ -57,7 +57,7 @@
     <!-- 保存済みプロフィール（控えめな記録帯） -->
     <div class="saved-strip" id="savedBanner" hidden>
       <div class="saved-head">
-        <span class="saved-glyph g" id="savedBig" aria-hidden="true"></span>
+        <div class="god-portrait xs"><img id="savedImg" alt=""></div>
         <div class="saved-info">
           <strong id="savedTitle"></strong>
           <div class="saved-slots" id="savedSub"></div>
@@ -256,15 +256,24 @@
           <span class="weigh-label" id="weighBtnLabel">心臓を天秤に載せる（長押し または タップ）</span>
         </button>
         <p class="hint center">押し続けると心臓が静かに皿へ降ります。タップだけでも計量が始まります。</p>
+        <div class="center"><button class="text-link" type="button" id="weighSoundHint">効果音をオンにして計量を聴く</button></div>
       </div>
     </div>
   </section>
 
   <!-- 診断：結果（魂の五要素） -->
   <section class="screen" id="s-result">
+    <div class="card shared-banner" id="sharedResultBanner" hidden>
+      <p id="sharedResultText"></p>
+      <div class="btnrow">
+        <button class="btn" type="button" data-go="s-start">自分も診断する</button>
+        <button class="btn plain" type="button" id="sharedToCompatBtn">この人と相性を占う</button>
+      </div>
+    </div>
+
     <div class="card dark hero">
-      <div class="type" id="rType"></div>
-      <div class="medal"><span class="g" id="rBig" aria-hidden="true"></span></div>
+      <div class="type"><span id="rType"></span> <span class="g hero-glyph" id="rBig" aria-hidden="true"></span></div>
+      <div class="god-portrait lg"><img id="rImg" alt=""></div>
       <div class="god" id="rGod"></div>
       <div class="title" id="rTitle"></div>
       <div class="soul-nav" id="soulNav" aria-label="魂の五要素"></div>
@@ -282,7 +291,7 @@
       <div class="sub-box" id="rSubCard">
         <h3><span class="g" data-g="moon"></span> 傍らに立つ副守護神</h3>
         <div class="row">
-          <div class="medal sm"><span class="g" id="rSubBig" aria-hidden="true"></span></div>
+          <div class="god-portrait sm"><img id="rSubImg" alt=""></div>
           <div><strong id="rSubName"></strong><div id="rSubDesc"></div></div>
         </div>
       </div>
@@ -311,11 +320,22 @@
     <!-- ④ カー -->
     <div class="card" id="soul-ka">
       <div class="soul-tag"><span class="g" data-g="ka"></span>四、カー（生命力・生まれの星と守り）</div>
-      <h2><span class="g" data-g="star"></span>生まれの暦と星</h2>
+      <h2><span class="g" data-g="star"></span>誕生星（36のデカン）と生まれの暦</h2>
+      <div class="decan-box" id="rDecanBox">
+        <div class="decan-head">
+          <span class="decan-glyph g" id="rDecanGlyph" aria-hidden="true"></span>
+          <div>
+            <div class="decan-num" id="rDecanNum"></div>
+            <strong class="decan-name" id="rDecanName"></strong>
+            <div class="note" id="rDecanMeta"></div>
+          </div>
+        </div>
+        <p id="rDecanTrait"></p>
+      </div>
       <p><strong id="rCal"></strong></p>
       <p id="rCalFact" class="note"></p>
       <p id="rCalLuck"></p>
-      <p class="note">古代エジプトの一年は、シリウス星が夜明けに現れる頃に始まり、30日の月が12か月と年末の5日でできていました。夜空は10日ごとに入れ替わる36の星（デカン）で区切られました。ここでは新年を7月19日に固定して数えています。</p>
+      <p class="note">古代エジプトでは夜空を10日ごとに入れ替わる36の星（デカン）で区切り、時を知る星時計としました。ここでは新年を7月19日に固定して数えています。デカンの星名は史実に基づき、誕生星の気質文は本作の創作です。</p>
 
       <hr class="sep">
       <h2><span class="g" data-g="wedjat"></span>あなたの護符（アミュレット）</h2>
@@ -356,17 +376,21 @@
       <div class="dock-head">魂の記録を保存・共有する</div>
       <button class="btn" type="button" id="saveGodImgBtn">守護神カードを見る・保存（PNG）</button>
       <div class="btnrow">
+        <button class="btn sns-x" type="button" id="shareXBtn">X でシェア</button>
+        <button class="btn sns-line" type="button" id="shareLineBtn">LINE で送る</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn plain" type="button" id="copyResultUrlBtn">結果再現URLをコピー</button>
         <button class="btn plain" type="button" id="inviteCompatBtn">相性招待リンクをコピー</button>
-        <button class="btn plain" type="button" id="copyBtn">テキストでコピー</button>
       </div>
       <div class="share-msg" id="resultShareMsg" aria-live="polite"></div>
       <hr class="sep">
       <div class="btnrow">
-        <button class="btn plain" type="button" data-go="s-compat">相性を占う</button>
+        <button class="btn plain" type="button" id="copyBtn">テキストでコピー</button>
         <button class="btn plain" type="button" data-go="s-talisman">護符をつくる</button>
       </div>
       <div class="btnrow">
-        <button class="btn plain" type="button" data-go="s-daily">今日の星暦を見る</button>
+        <button class="btn plain" type="button" data-go="s-compat">相性を占う</button>
         <button class="btn plain" type="button" data-go="s-start">もう一度占う</button>
       </div>
     </div>
@@ -387,7 +411,8 @@
     </div>
 
     <div class="card" id="dFestCard">
-      <h2><span class="g" data-g="sistrum"></span>古代の祭暦</h2>
+      <h2><span class="g" data-g="sistrum"></span>今夜めぐる星と祭暦</h2>
+      <div class="decan-box" id="dDecanBox"></div>
       <p><strong id="dFestTitle"></strong></p>
       <p id="dFestDesc"></p>
     </div>
@@ -399,7 +424,7 @@
       <p id="dOracle"></p>
       <div class="daily-resonance" id="dResonance" hidden>
         <div class="row">
-          <div class="medal sm"><span class="g" id="dGodBig" aria-hidden="true"></span></div>
+          <div class="god-portrait sm"><img id="dGodImg" alt=""></div>
           <div>
             <strong id="dGodHead"></strong>
             <p id="dGodMsg"></p>
@@ -410,7 +435,15 @@
         <p class="note">守護神診断を受けると、あなたの真の名・生年月日・守護神に合わせた専用の吉凶暦とお告げが毎日届きます。</p>
         <button class="btn" type="button" data-go="s-start">守護神診断を受けて専用の暦を開く</button>
       </div>
-      <p class="note" style="margin-top:12px">暦の季節・月名・祭名と「一日を三分する吉凶暦」の形式は史実に基づきます（新年を7月19日に固定）。吉凶の判定とお告げ文は本作の創作です。</p>
+      <p class="note" style="margin-top:12px">暦の季節・月名・36デカン・祭名と「一日を三分する吉凶暦」の形式は史実に基づきます（新年を7月19日に固定）。吉凶の判定と運勢文は本作の創作です。</p>
+    </div>
+
+    <div class="card" id="decanLookupCard">
+      <h2><span class="g" data-g="star"></span>36のデカン（誕生星）を調べる</h2>
+      <p class="note">生年月日を選ぶだけで、古代エジプトの36の星時計から誕生星を調べられます。</p>
+      <label for="lookupBirth">調べたい生年月日</label>
+      <input type="date" id="lookupBirth" min="1900-01-01">
+      <div id="lookupDecanOut" hidden></div>
     </div>
   </section>
 
@@ -457,7 +490,7 @@
       <h2><span class="g" data-g="incense"></span>神輿の託宣</h2>
       <div class="barque-stage" id="barqueStage">
         <div class="barque-head">
-          <div class="medal xs"><span class="g" id="oGodGlyph" aria-hidden="true"></span></div>
+          <div class="god-portrait xs"><img id="oGodImg" alt=""></div>
           <div class="barque-god" id="oGodLabel"></div>
         </div>
         <div class="barque-track">
@@ -562,6 +595,10 @@
         <h2><span class="g" data-g="ankh"></span>二人の名</h2>
         <div class="center" id="cCarts"></div>
         <p id="cNameNote"></p>
+      </div>
+      <div class="btnrow">
+        <button class="btn sns-x" type="button" id="shareCompatXBtn">X でシェア</button>
+        <button class="btn sns-line" type="button" id="shareCompatLineBtn">LINE で送る</button>
       </div>
       <button class="btn plain" type="button" id="copyCompatBtn">相性占いの結果をコピーする</button>
       <p class="note center" style="margin-top:10px">神話での間柄は伝承に基づきます。相性の数値と読み解きは本作の創作です。</p>

@@ -103,7 +103,7 @@
     return { name: name, roman: conv.roman };
   }
 
-  // ---------- 乱数（日付と名前から決まる） ----------
+  // ---------- 乱数 ----------
   function hash(str) {
     var h = 2166136261;
     for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -118,7 +118,7 @@
     };
   }
 
-  // ---------- 暦：新年を7月19日に固定した民衆暦 ----------
+  // ---------- 暦・36のデカン（誕生星） ----------
   var MDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   function egyptDate(month, day) {
     if (month === 2 && day === 29) day = 28;
@@ -129,6 +129,36 @@
     var m = Math.floor(d / 30), dom = d % 30;
     return { month: m, day: dom + 1, decade: Math.floor(dom / 10), decan: Math.floor(d / 10) + 1, season: Math.floor(m / 4), dayOfEgyptYear: d };
   }
+
+  function decanReading(month, day) {
+    var e = egyptDate(month, day);
+    if (e.epagomenal !== undefined) {
+      var ep = D.EPAGOMENAL[e.epagomenal];
+      return {
+        epagomenal: true,
+        numLabel: '年の終わりの五日・第' + (e.epagomenal + 1) + '日',
+        name: ep.god + 'の誕生星',
+        sub: '12か月の外に置かれた神々の星',
+        glyph: 'N014',
+        deity: ep.god,
+        trait: ep.luck,
+        shortLabel: ep.god + 'の誕生星（閏日）'
+      };
+    }
+    var dec = D.DECANS[e.decan - 1];
+    return {
+      epagomenal: false,
+      num: dec.num,
+      numLabel: '第' + dec.num + 'のデカン（36の星時計より）',
+      name: dec.name,
+      sub: dec.sub,
+      glyph: dec.glyph,
+      deity: dec.deity,
+      trait: dec.trait,
+      shortLabel: '第' + dec.num + 'の星・' + dec.name
+    };
+  }
+
   function calendarReading(month, day) {
     var e = egyptDate(month, day);
     if (e.epagomenal !== undefined) {
@@ -141,7 +171,7 @@
     }
     var mo = D.MONTHS[e.month], se = D.SEASONS[e.season], de = D.DECADES[e.decade];
     return {
-      title: se.name + '・' + mo.name + ' ' + e.day + '日生まれ ― 第' + e.decan + 'の星（36のデカンのうち）',
+      title: se.name + '・' + mo.name + ' ' + e.day + '日生まれ',
       fact: mo.fact,
       luck: se.desc + mo.luck + '月の' + de.name + 'に生まれたあなたは、' + de.luck
     };
@@ -211,6 +241,14 @@
   }
 
   // ---------- 診断 ----------
+  function computeSub(code, ratios, isA) {
+    var weakest = -1, wd = 1;
+    ratios.forEach(function (r, i) { var dom = Math.max(r, 1 - r); if (dom < wd) { wd = dom; weakest = i; } });
+    if (wd >= 0.65) return null;
+    var ax = AXES[weakest];
+    return { axis: weakest, code: code.substr(0, weakest) + (isA[weakest] ? ax.b : ax.a) + code.substr(weakest + 1) };
+  }
+
   function computeType(qs, answers) {
     var sum = [0, 0, 0, 0], n = [0, 0, 0, 0], last = [0, 0, 0, 0];
     qs.forEach(function (q, i) {
@@ -225,14 +263,7 @@
       ratios.push(r); isA.push(a);
       code += a ? ax.a : ax.b;
     });
-    var weakest = -1, wd = 1;
-    ratios.forEach(function (r, i) { var dom = Math.max(r, 1 - r); if (dom < wd) { wd = dom; weakest = i; } });
-    var sub = null;
-    if (wd < 0.65) {
-      var ax = AXES[weakest];
-      sub = { axis: weakest, code: code.substr(0, weakest) + (isA[weakest] ? ax.b : ax.a) + code.substr(weakest + 1) };
-    }
-    return { code: code, ratios: ratios, isA: isA, sub: sub };
+    return { code: code, ratios: ratios, isA: isA, sub: computeSub(code, ratios, isA) };
   }
 
   // ---------- 相性 ----------
@@ -294,31 +325,92 @@
     renderDaily();
   }
 
-  // ---------- URL共有（相性招待） ----------
+  // ---------- URL共有（結果再現URL & 相性招待URL & X/LINE） ----------
+  function baseUrl() {
+    return window.location.href.split('#')[0].split('?')[0];
+  }
+
+  function buildResultUrl(profile) {
+    var ps = profile.ratios.map(function (r) { return Math.max(0, Math.min(100, Math.round(r * 100))); });
+    var b = profile.birth.replace(/-/g, '');
+    var payload = [profile.code, ps[0], ps[1], ps[2], ps[3], b, encodeURIComponent(profile.name)].join('.');
+    return baseUrl() + '#r=' + payload;
+  }
+
+  function parseParamsList() {
+    var list = [];
+    if (window.location.hash && window.location.hash.length > 1) list.push(window.location.hash.slice(1));
+    if (window.location.search && window.location.search.length > 1) list.push(window.location.search.slice(1));
+    return list.map(function (src) {
+      var params = {};
+      src.split('&').forEach(function (kv) {
+        var idx = kv.indexOf('=');
+        if (idx < 0) return;
+        params[kv.slice(0, idx)] = kv.slice(idx + 1);
+      });
+      return params;
+    });
+  }
+
+  function parseResultFromUrl() {
+    var sets = parseParamsList();
+    for (var i = 0; i < sets.length; i++) {
+      var raw = sets[i].r;
+      if (!raw) continue;
+      var parts = raw.split('.');
+      if (parts.length < 7) continue;
+      var code = parts[0];
+      if (!TYPES[code]) continue;
+      var ps = [parts[1], parts[2], parts[3], parts[4]].map(function (x) { return parseInt(x, 10); });
+      if (ps.some(function (n) { return isNaN(n) || n < 0 || n > 100; })) continue;
+      var bRaw = parts[5];
+      if (!/^\d{8}$/.test(bRaw)) continue;
+      var birth = bRaw.slice(0, 4) + '-' + bRaw.slice(4, 6) + '-' + bRaw.slice(6, 8);
+      var encName = parts.slice(6).join('.');
+      var decName = '';
+      try { decName = decodeURIComponent(encName.replace(/\+/g, ' ')); } catch (e) { continue; }
+      var nm = readName(decName, true);
+      if (nm.err) continue;
+      var ratios = ps.map(function (n) { return n / 100; });
+      var isA = AXES.map(function (ax, idx) { return code[idx] === ax.a; });
+      var sub = computeSub(code, ratios, isA);
+      var res = { code: code, ratios: ratios, isA: isA, sub: sub };
+      var profile = { name: nm.name, roman: nm.roman, birth: birth, code: code, ratios: ratios, isA: isA, sub: sub };
+      return { res: res, profile: profile };
+    }
+    return null;
+  }
+
   function buildInviteUrl(code, name) {
-    var base = window.location.href.split('#')[0].split('?')[0];
     var q = 'compat=' + encodeURIComponent(code);
     if (name) q += '&name=' + encodeURIComponent(name);
-    return base + '#' + q;
+    return baseUrl() + '#' + q;
   }
 
   function parseInviteFromUrl() {
-    var sources = [];
-    if (window.location.hash && window.location.hash.length > 1) sources.push(window.location.hash.slice(1));
-    if (window.location.search && window.location.search.length > 1) sources.push(window.location.search.slice(1));
-    for (var i = 0; i < sources.length; i++) {
-      var params = {};
-      sources[i].split('&').forEach(function (kv) {
-        var idx = kv.indexOf('=');
-        if (idx < 0) return;
-        try { params[decodeURIComponent(kv.slice(0, idx))] = decodeURIComponent(kv.slice(idx + 1).replace(/\+/g, ' ')); } catch (e) {}
-      });
-      if (params.compat && TYPES[params.compat]) {
-        var nm = params.name ? readName(params.name, false) : { name: '', roman: '' };
-        return { code: params.compat, name: nm.err ? '' : nm.name };
+    var sets = parseParamsList();
+    for (var i = 0; i < sets.length; i++) {
+      var p = sets[i];
+      if (p.compat && TYPES[p.compat]) {
+        var decName = '';
+        if (p.name) {
+          try { decName = decodeURIComponent(p.name.replace(/\+/g, ' ')); } catch (e) {}
+        }
+        var nm = decName ? readName(decName, false) : { name: '', roman: '' };
+        return { code: p.compat, name: nm.err ? '' : nm.name };
       }
     }
     return null;
+  }
+
+  function openShareX(text, url) {
+    var intent = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
+    window.open(intent, '_blank', 'noopener,noreferrer');
+  }
+
+  function openShareLine(text, url) {
+    var intent = 'https://line.me/R/share?text=' + encodeURIComponent(text + '\n' + url);
+    window.open(intent, '_blank', 'noopener,noreferrer');
   }
 
   function copyText(text) {
@@ -354,11 +446,17 @@
     span.textContent = glyphs(codes);
     span.className = 'g' + (n > 1 ? ' n' + Math.min(n, 3) : '');
   }
-  function medal(codes, sizeCls) {
-    var m = el('div', 'medal' + (sizeCls ? ' ' + sizeCls : ''));
-    var s = el('span'); s.setAttribute('aria-hidden', 'true');
-    setMedal(s, codes); m.appendChild(s);
-    return m;
+  function setPortrait(imgEl, typeObj) {
+    imgEl.src = typeObj.img;
+    imgEl.alt = typeObj.god + 'のイラスト';
+  }
+  function portraitEl(typeObj, sizeCls) {
+    var wrap = el('div', 'god-portrait' + (sizeCls ? ' ' + sizeCls : ''));
+    var img = document.createElement('img');
+    setPortrait(img, typeObj);
+    img.loading = 'lazy';
+    wrap.appendChild(img);
+    return wrap;
   }
 
   var toastTimer = null;
@@ -370,7 +468,6 @@
     toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
   }
 
-  // PNGプレビューモーダル
   var modalState = { preview: null, onSaved: null };
   function openImgModal(title, preview, onSaved) {
     modalState.preview = preview;
@@ -388,7 +485,9 @@
   var state = {
     curScreen: 's-home',
     name: '', roman: '', birth: '', answers: [], idx: 0, qs: [],
-    lastCode: '', summary: '', compatSummary: '', pendingRes: null, saved: null,
+    lastCode: '', summary: '', shareText: '', shareUrl: '',
+    compatSummary: '', compatShareText: '',
+    pendingRes: null, saved: null, viewingProfile: null, isSharedView: false,
     lastCardOpts: null, lastTalismanOpts: null, invite: null
   };
 
@@ -434,8 +533,20 @@
     }
   }
 
-  // ---------- 効果音（Web Audio：エジプト／ヒジャーズ旋法＋シストルム風） ----------
+  // ---------- 効果音（Web Audio：ヒジャーズ旋法＋シストルム風） ----------
   var sound = { on: false, ctx: null };
+  function setSoundEnabled(on) {
+    sound.on = on;
+    if (sound.on && !sound.ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) sound.ctx = new AC(); else sound.on = false;
+    }
+    if (sound.on && sound.ctx && sound.ctx.state === 'suspended') sound.ctx.resume();
+    $('soundBtn').setAttribute('aria-pressed', String(sound.on));
+    $('soundBtn').textContent = sound.on ? '音 ON' : '音 OFF';
+    if ($('weighSoundHint')) $('weighSoundHint').hidden = sound.on;
+  }
+
   function harp(freq, start, dur, vol) {
     var c = sound.ctx, t = c.currentTime + start;
     var o1 = c.createOscillator(), o2 = c.createOscillator();
@@ -486,8 +597,9 @@
       [293.66, 311.13, 369.99, 440.0, 369.99].forEach(function (f, i) { harp(f, i * 0.44, 0.65, 0.055); });
       sistrum(2.05, 0.014);
     } else if (kind === 'reveal') {
-      [293.66, 369.99, 440.0, 587.33, 622.25, 739.99].forEach(function (f, i) { harp(f, i * 0.11, 1.5, 0.062); });
-      sistrum(0.55, 0.016);
+      [293.66, 369.99, 440.0, 587.33, 622.25, 739.99, 880.0].forEach(function (f, i) { harp(f, i * 0.1, 1.7, 0.06); });
+      sistrum(0.58, 0.015);
+      sistrum(0.95, 0.011);
     } else if (kind === 'chime') {
       [440.0, 587.33].forEach(function (f, i) { harp(f, i * 0.1, 0.75, 0.055); });
       sistrum(0.14, 0.012);
@@ -503,22 +615,21 @@
     }
   }
   $('soundBtn').addEventListener('click', function () {
-    sound.on = !sound.on;
-    if (sound.on && !sound.ctx) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) sound.ctx = new AC(); else sound.on = false;
-    }
-    if (sound.on && sound.ctx.state === 'suspended') sound.ctx.resume();
-    this.setAttribute('aria-pressed', String(sound.on));
-    this.textContent = sound.on ? '音 ON' : '音 OFF';
+    setSoundEnabled(!sound.on);
     play('chime');
     toast(sound.on ? '効果音をオンにしました' : '効果音をオフにしました');
+  });
+  $('weighSoundHint').addEventListener('click', function () {
+    setSoundEnabled(true);
+    play('chime');
+    toast('効果音をオンにしました');
   });
 
   // ---------- 目次：今日の暦＆保存帯 ----------
   function renderHomeTicker() {
     var now = new Date();
     var e = egyptDate(now.getMonth() + 1, now.getDate());
+    var dec = decanReading(now.getMonth() + 1, now.getDate());
     var mp = moonPhase(now);
     var fest = festivalInfo(e);
     var seasonGlyphs = ['water', 'herb', 'sun'];
@@ -527,7 +638,7 @@
       $('homeTickerDate').textContent = '今日の暦　年の終わりの五日・第' + (e.epagomenal + 1) + '日（' + D.EPAGOMENAL[e.epagomenal].god + 'の誕生日）';
     } else {
       $('homeTickerGlyph').textContent = icons(seasonGlyphs[e.season]);
-      $('homeTickerDate').textContent = '今日の暦　' + D.SEASONS[e.season].name + '・' + D.MONTHS[e.month].name + ' ' + e.day + '日（第' + e.decan + 'の星）';
+      $('homeTickerDate').textContent = '今日の暦　' + D.SEASONS[e.season].name + '・' + D.MONTHS[e.month].name + ' ' + e.day + '日（' + dec.shortLabel + '）';
     }
     $('homeTickerMeta').textContent = '月齢 ' + mp.age + '・' + mp.label + ' ／ ' + fest.badge;
   }
@@ -538,7 +649,7 @@
     $('savedBanner').hidden = !p;
     if (!p) return;
     var t = TYPES[p.code];
-    $('savedBig').textContent = glyphs(t.glyph);
+    setPortrait($('savedImg'), t);
     $('savedTitle').textContent = p.name + ' さん ― ' + t.god + '（' + p.code + '型）';
     var df = dailyFortune(new Date(), p);
     var sub = $('savedSub'); clear(sub);
@@ -580,7 +691,8 @@
     }
     var parts = b.split('-');
     var cal = calendarReading(+parts[1], +parts[2]);
-    $('liveBirthBox').textContent = '古代エジプト暦：' + cal.title;
+    var dec = decanReading(+parts[1], +parts[2]);
+    $('liveBirthBox').textContent = cal.title + ' ／ 誕生星：' + dec.shortLabel;
     $('liveBirthBox').hidden = false;
   }
 
@@ -645,7 +757,6 @@
     var wrap = $('scaleWrap');
     wrap.className = 'scale-svg-wrap waiting';
 
-    // 4軸の偏り度合いに応じて梁の揺れ幅と皿の逆回転（重力垂直維持）を設定
     var maxDom = 0.5, strongestAxis = 0;
     res.ratios.forEach(function (r, i) {
       var dom = Math.max(r, 1 - r);
@@ -666,6 +777,7 @@
     $('weighMsg').textContent = state.name + ' さんの心臓（イブ）を、マアトの羽根と向かい合う皿に載せてください。';
     $('weighFill').style.width = '0%';
     $('weighAction').hidden = false;
+    $('weighSoundHint').hidden = sound.on;
   }
 
   function startWeighing() {
@@ -712,7 +824,7 @@
     state.saved = profile;
     saveProfile(profile);
     updateQuickNavLabels();
-    renderResult(res, profile);
+    renderResult(res, profile, false);
     show('s-result');
     play('reveal');
   }
@@ -760,17 +872,41 @@
     });
   }
 
-  // ---------- 診断：結果（魂の五要素） ----------
-  function renderResult(res, profile) {
+  // ---------- 診断：結果（魂の五要素・イラスト・36デカン・シェア） ----------
+  function renderDecanCardInto(container, dec, extraCalTitle) {
+    clear(container);
+    var head = el('div', 'decan-head');
+    head.appendChild(el('span', 'decan-glyph g', gl(dec.glyph)));
+    var txt = el('div');
+    txt.appendChild(el('div', 'decan-num', dec.numLabel));
+    txt.appendChild(el('strong', 'decan-name', dec.name));
+    txt.appendChild(el('div', 'note', dec.sub + ' ／ ゆかりの神：' + dec.deity));
+    head.appendChild(txt);
+    container.appendChild(head);
+    if (extraCalTitle) container.appendChild(el('p', 'note', extraCalTitle));
+    container.appendChild(el('p', '', dec.trait));
+  }
+
+  function renderResult(res, profile, isShared) {
     var t = TYPES[res.code], am = D.AMULETS[t.amulet], m = TYPES[t.match];
-    state.name = profile.name;
-    state.roman = profile.roman;
-    state.birth = profile.birth;
-    state.lastCode = res.code;
+    state.viewingProfile = profile;
+    state.isSharedView = !!isShared;
+    if (!isShared) {
+      state.name = profile.name;
+      state.roman = profile.roman;
+      state.birth = profile.birth;
+      state.lastCode = res.code;
+    }
     $('resultShareMsg').textContent = '';
 
+    $('sharedResultBanner').hidden = !isShared;
+    if (isShared) {
+      $('sharedResultText').textContent = '共有URLから「' + profile.name + '」さんの診断結果（守護神：' + t.god + '・' + res.code + '型）を再現しています。';
+    }
+
     $('rType').textContent = res.code + ' 型';
-    setMedal($('rBig'), t.glyph);
+    $('rBig').textContent = glyphs(t.glyph);
+    setPortrait($('rImg'), t);
     $('rGod').textContent = t.god;
     $('rTitle').textContent = t.title;
 
@@ -796,16 +932,17 @@
     var subLine = '', subLabel = '';
     if (res.sub) {
       var st = TYPES[res.sub.code], sax = AXES[res.sub.axis];
-      setMedal($('rSubBig'), st.glyph);
+      setPortrait($('rSubImg'), st);
       $('rSubName').textContent = st.god + '（' + res.sub.code + '型・' + st.title + '）';
       $('rSubDesc').textContent = '「' + sax.sa + '」と「' + sax.sb + '」の傾きが僅差のため、もう一柱の神があなたの傍らに立っています。迷ったとき、気分が変わったときには' + st.god + 'の性質が顔を出します。';
       subLine = '副守護神：' + st.god + '（' + res.sub.code + '型）';
       subLabel = st.god + '（' + res.sub.code + '型）';
     }
 
+    // 四つの軸（バーは表示時に滑らかに伸びる演出）
     var axes = $('rAxes'), detail = $('rDetail');
     clear(axes); clear(detail);
-    var cardAxes = [];
+    var cardAxes = [], barPairs = [];
     AXES.forEach(function (ax, i) {
       var pa = Math.round(res.ratios[i] * 100), isA = res.isA[i];
       cardAxes.push({ la: ax.sa, lb: ax.sb, pa: pa, isA: isA });
@@ -813,7 +950,8 @@
       lab.appendChild(el('span', isA ? 'on' : '', ax.la + ' ' + pa + '%'));
       lab.appendChild(el('span', isA ? '' : 'on', (100 - pa) + '% ' + ax.lb));
       var bar = el('div', 'bar'), fa = el('i'), fb = el('b');
-      fa.style.width = pa + '%'; fb.style.width = (100 - pa) + '%';
+      fa.style.width = '0%'; fb.style.width = '100%';
+      barPairs.push({ fa: fa, fb: fb, pa: pa });
       bar.appendChild(fa); bar.appendChild(fb);
       wrap.appendChild(lab); wrap.appendChild(bar); axes.appendChild(wrap);
 
@@ -825,7 +963,16 @@
       else if (dom >= 0.8) text += 'この性質はあなたの核であり、守護神の力が最も強く現れるところです。';
       detail.appendChild(el('dd', '', text));
     });
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        barPairs.forEach(function (bp) {
+          bp.fa.style.width = bp.pa + '%';
+          bp.fb.style.width = (100 - bp.pa) + '%';
+        });
+      });
+    });
 
+    // ③ レン
     var cartText = toGlyphs(profile.roman);
     $('rCart').textContent = cartText;
     $('rRoman').textContent = '読み：' + profile.roman.toUpperCase();
@@ -838,8 +985,15 @@
       bdBox.appendChild(ch);
     });
 
+    // ④ カー（36のデカン誕生星＋暦＋護符＋呪文）
     var b = profile.birth.split('-');
     var cal = calendarReading(+b[1], +b[2]);
+    var dec = decanReading(+b[1], +b[2]);
+    $('rDecanGlyph').textContent = gl(dec.glyph);
+    $('rDecanNum').textContent = dec.numLabel;
+    $('rDecanName').textContent = dec.name;
+    $('rDecanMeta').textContent = dec.sub + ' ／ ゆかりの神：' + dec.deity;
+    $('rDecanTrait').textContent = dec.trait;
     $('rCal').textContent = cal.title;
     $('rCalFact').textContent = cal.fact;
     $('rCalLuck').textContent = cal.luck;
@@ -848,10 +1002,12 @@
     $('rAmDesc').textContent = am.desc;
     $('rSpell').textContent = t.spell;
 
+    // ⑤ シュト
     $('rShadow').textContent = t.shadow;
     $('rCaution').textContent = t.caution;
     $('rMatch').textContent = m.god + '（' + t.match + '型・' + m.title + '）';
 
+    // 本日の吉凶暦
     var now = new Date();
     var df = dailyFortune(now, profile);
     var day = $('rDay'); clear(day);
@@ -864,12 +1020,16 @@
     $('rToday').textContent = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日のお告げ';
     $('rOracle').textContent = df.oracle;
 
+    state.shareUrl = buildResultUrl(profile);
+    state.shareText = profile.name + ' の守護神は「' + t.god + '（' + res.code + '型）」、誕生星は「' + dec.shortLabel + '」。\n『ナイルの星詠』で古代エジプトの五つの魂を読み解きました。\n#ナイルの星詠 #古代エジプト占い';
+
     state.lastCardOpts = {
       name: profile.name,
       roman: profile.roman,
       code: res.code,
       god: t.god,
       title: t.title,
+      img: t.img,
       glyphText: glyphs(t.glyph),
       glyphCount: t.glyph.split(' ').length,
       subLabel: subLabel,
@@ -877,6 +1037,7 @@
       axes: cardAxes,
       spell: t.spell,
       amuletName: am.name,
+      decanLabel: dec.shortLabel,
       calTitle: cal.title
     };
 
@@ -884,18 +1045,20 @@
       '【ナイルの星詠 ― 魂の書】',
       profile.name + ' さんの守護神（バー）：' + t.god + '（' + res.code + '型）― ' + t.title,
       subLine,
+      '誕生星（36のデカン）：' + dec.shortLabel,
       '護符（カー）：' + am.name,
       'ヘカの呪文：' + t.spell,
       cal.title,
       '本日の吉凶：' + df.summary,
-      df.oracle
+      '結果URL：' + state.shareUrl
     ].filter(Boolean).join('\n');
   }
 
-  // ---------- 今日の星暦・吉凶暦 ----------
+  // ---------- 今日の星暦・36デカン誕生星検索 ----------
   function renderDaily() {
     var now = new Date();
     var e = egyptDate(now.getMonth() + 1, now.getDate());
+    var dec = decanReading(now.getMonth() + 1, now.getDate());
     var mp = moonPhase(now);
     var fest = festivalInfo(e);
     var seasonGlyphs = ['water', 'herb', 'sun'];
@@ -915,6 +1078,7 @@
 
     $('dMoon').textContent = '月齢 ' + mp.age + '・' + mp.label;
     $('dFestBadge').textContent = fest.badge;
+    renderDecanCardInto($('dDecanBox'), dec);
     $('dFestTitle').textContent = fest.title;
     $('dFestDesc').textContent = fest.desc;
 
@@ -937,7 +1101,7 @@
     $('dGuestCta').hidden = !!p;
     if (p) {
       var t = TYPES[p.code], am = D.AMULETS[t.amulet];
-      setMedal($('dGodBig'), t.glyph);
+      setPortrait($('dGodImg'), t);
       $('dGodHead').textContent = '守護神 ' + t.god + ' との響き合い';
       var goodCnt = df.slots.filter(function (s) { return s.good; }).length;
       var toneMsg = goodCnt === 3
@@ -947,6 +1111,23 @@
           : '足元を固めるのに向いた日。' + t.god + 'の呪文 ' + t.spell + ' をひと声唱えてから動くと心が整います。';
       $('dGodMsg').textContent = toneMsg;
     }
+
+    if (p && !$('lookupBirth').value) {
+      $('lookupBirth').value = p.birth;
+      renderDecanLookup();
+    }
+  }
+
+  function renderDecanLookup() {
+    var b = $('lookupBirth').value;
+    var out = $('lookupDecanOut');
+    if (!b || b < '1900-01-01' || b > $('lookupBirth').max) { out.hidden = true; return; }
+    var parts = b.split('-');
+    var dec = decanReading(+parts[1], +parts[2]);
+    var cal = calendarReading(+parts[1], +parts[2]);
+    out.className = 'decan-box';
+    renderDecanCardInto(out, dec, cal.title + '（' + cal.fact + '）');
+    out.hidden = false;
   }
 
   // ---------- オストラコン神託 ----------
@@ -978,7 +1159,7 @@
     clearTimeout(oracleTimer);
     var vessel = $('barqueVessel'), row = $('ostracaRow');
     clear(row);
-    setMedal($('oGodGlyph'), t.glyph);
+    setPortrait($('oGodImg'), t);
     $('oGodLabel').textContent = t.god + 'の聖船（' + t.title + '）';
     vessel.className = 'barque-vessel g swaying';
 
@@ -1159,7 +1340,7 @@
       var code = personCode(key);
       if (code) {
         var t = TYPES[code];
-        pick.appendChild(medal(t.glyph, 'xs'));
+        pick.appendChild(portraitEl(t, 'xs'));
         pick.appendChild(document.createTextNode('守護神：' + t.god + '（' + code + '型・' + t.title + '）'));
       }
     }
@@ -1223,9 +1404,9 @@
 
     var hero = $('cHero'); clear(hero);
     [[ta, ca, na.name], [tb, cb, nb.name]].forEach(function (p, i) {
-      if (i === 1) { var x = el('span', 'g', icons('ankh')); x.style.cssText = 'font-size:30px;color:#e2b84a'; x.setAttribute('aria-hidden', 'true'); hero.appendChild(x); }
+      if (i === 1) { var x = el('span', 'g', icons('ankh')); x.style.cssText = 'font-size:28px;color:#d4b46c'; x.setAttribute('aria-hidden', 'true'); hero.appendChild(x); }
       var who = el('div', 'who');
-      who.appendChild(medal(p[0].glyph, 'sm'));
+      who.appendChild(portraitEl(p[0], 'sm'));
       who.appendChild(document.createTextNode(p[0].god));
       who.appendChild(el('small', '', (p[2] ? p[2] + ' さん・' : '') + p[1] + '型'));
       hero.appendChild(who);
@@ -1255,9 +1436,11 @@
       }
     }
 
+    var pairStr = (na.name ? na.name + '（' + ta.god + '）' : ta.god) + ' × ' + (nb.name ? nb.name + '（' + tb.god + '）' : tb.god);
+    state.compatShareText = pairStr + ' の相性は ' + r.score + '%（' + r.rel.label + '）― ' + r.rank + '\n『ナイルの星詠』\n#ナイルの星詠 #古代エジプト占い';
     state.compatSummary = [
       '【ナイルの星詠 ― 相性占い】',
-      (na.name ? na.name + '（' + ta.god + '）' : ta.god) + ' × ' + (nb.name ? nb.name + '（' + tb.god + '）' : tb.god),
+      pairStr,
       '相性：' + r.score + '% ― ' + r.rank,
       '神話での間柄：' + r.rel.label + '（' + r.rel.text + '）'
     ].join('\n');
@@ -1277,7 +1460,6 @@
     var q = normalizeKana(rawQ);
     var cats = [], matched = [];
 
-    // タグチップのハイライト同期
     var tagBtns = $('dreamTags').querySelectorAll('button');
     for (var ti = 0; ti < tagBtns.length; ti++) {
       tagBtns[ti].classList.toggle('sel', rawQ === tagBtns[ti].getAttribute('data-tag'));
@@ -1444,12 +1626,20 @@
       }
       count++;
       var det = el('details'), sum = el('summary');
-      sum.appendChild(medal(t.glyph, 'sm'));
-      var nm = el('span', 'nm', t.god); nm.appendChild(el('small', '', t.title + '・' + k + '型'));
+      sum.appendChild(portraitEl(t, 'sm'));
+      var nm = el('span', 'nm');
+      nm.appendChild(document.createTextNode(t.god + ' '));
+      nm.appendChild(el('span', 'g god-sum-glyph', glyphs(t.glyph)));
+      nm.appendChild(el('small', '', t.title + '・' + k + '型'));
       sum.appendChild(nm); det.appendChild(sum);
       var body = el('div', 'body'), dl = el('dl');
+
+      var intro = el('div', 'god-intro');
+      intro.appendChild(portraitEl(t, 'md'));
       var cut = t.desc.indexOf('あなたは');
-      body.appendChild(el('p', '', cut > 0 ? t.desc.slice(0, cut) : t.desc));
+      intro.appendChild(el('p', '', cut > 0 ? t.desc.slice(0, cut) : t.desc));
+      body.appendChild(intro);
+
       function row(a, b) { dl.appendChild(el('dt', '', a)); dl.appendChild(el('dd', '', b)); }
       row('象徴', t.symbol);
       row('信仰の中心地', t.center);
@@ -1500,7 +1690,6 @@
     });
   }
 
-  // クイック切替バー
   $('quickNavInner').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button[data-nav]') : null;
     if (!b) return;
@@ -1508,14 +1697,13 @@
     play('tap');
     if (target === 's-home') { state.invite = null; show('s-home'); return; }
     if (target === 's-start' && state.saved) {
-      renderResult({ code: state.saved.code, ratios: state.saved.ratios, isA: state.saved.isA, sub: state.saved.sub }, state.saved);
+      renderResult({ code: state.saved.code, ratios: state.saved.ratios, isA: state.saved.isA, sub: state.saved.sub }, state.saved, false);
       show('s-result');
       return;
     }
     show(target);
   });
 
-  // ブランドロゴ押下で目次へ
   $('homeBrandBtn').addEventListener('click', function () {
     if (state.curScreen === 's-home') return;
     play('tap');
@@ -1524,7 +1712,9 @@
   });
 
   var today = new Date();
-  $('birth').max = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+  var maxDate = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+  $('birth').max = maxDate;
+  $('lookupBirth').max = maxDate;
 
   buildPerson($('pA'), 'pA', '一人目');
   buildPerson($('pB'), 'pB', '二人目');
@@ -1535,7 +1725,6 @@
   buildGods('');
   setupWeighButton();
 
-  // 保存済みプロフィール復元
   state.saved = loadProfile();
   if (state.saved) {
     state.name = state.saved.name;
@@ -1562,7 +1751,6 @@
     });
   });
 
-  // 共通キーボード操作（モーダルEsc / クイズ1-5・←）
   document.addEventListener('keydown', function (e) {
     if (!$('imgModal').hidden && e.key === 'Escape') { closeImgModal(); return; }
     if (state.curScreen !== 's-quiz') return;
@@ -1579,7 +1767,7 @@
   $('resumeResultBtn').addEventListener('click', function () {
     if (!state.saved) return;
     play('chime');
-    renderResult({ code: state.saved.code, ratios: state.saved.ratios, isA: state.saved.isA, sub: state.saved.sub }, state.saved);
+    renderResult({ code: state.saved.code, ratios: state.saved.ratios, isA: state.saved.isA, sub: state.saved.sub }, state.saved, false);
     show('s-result');
   });
   $('clearProfileBtn').addEventListener('click', function () {
@@ -1604,6 +1792,8 @@
   $('name').addEventListener('input', updateLiveStartName);
   $('birth').addEventListener('change', updateLiveStartBirth);
   $('birth').addEventListener('input', updateLiveStartBirth);
+  $('lookupBirth').addEventListener('change', renderDecanLookup);
+  $('lookupBirth').addEventListener('input', renderDecanLookup);
 
   $('startBtn').addEventListener('click', function () {
     var n = readName($('name').value, true), birth = $('birth').value;
@@ -1625,7 +1815,13 @@
   $('backBtn').addEventListener('click', function () { if (state.idx > 0) { state.idx--; renderQuestion(true); } });
   $('quitQuizBtn').addEventListener('click', function () { play('tap'); show('s-home'); });
 
-  // 結果画面：PNGプレビュー＆保存・招待リンク・コピー
+  // 結果画面：共有結果からの相性遷移・PNG・X・LINE・結果URL・相性招待・コピー
+  $('sharedToCompatBtn').addEventListener('click', function () {
+    if (!state.viewingProfile) return;
+    state.invite = { code: state.viewingProfile.code, name: state.viewingProfile.name };
+    play('tap');
+    show('s-compat');
+  });
   $('saveGodImgBtn').addEventListener('click', function () {
     if (!state.lastCardOpts || !EX) return;
     var btn = $('saveGodImgBtn');
@@ -1638,13 +1834,33 @@
       });
     });
   });
+  $('shareXBtn').addEventListener('click', function () {
+    if (!state.shareUrl) return;
+    play('tap');
+    openShareX(state.shareText, state.shareUrl);
+  });
+  $('shareLineBtn').addEventListener('click', function () {
+    if (!state.shareUrl) return;
+    play('tap');
+    openShareLine(state.shareText, state.shareUrl);
+  });
+  $('copyResultUrlBtn').addEventListener('click', function () {
+    if (!state.shareUrl) return;
+    copyText(state.shareUrl).then(function (ok) {
+      var msg = ok ? '同じ結果を再現できるURLをコピーしました。' : 'URLをコピーできませんでした。';
+      $('resultShareMsg').textContent = msg;
+      toast(ok ? '結果再現URLをコピーしました' : 'コピーできませんでした');
+      play('tap');
+    });
+  });
   $('inviteCompatBtn').addEventListener('click', function () {
-    if (!state.lastCode) return;
-    var url = buildInviteUrl(state.lastCode, state.name);
+    var prof = state.viewingProfile;
+    if (!prof) return;
+    var url = buildInviteUrl(prof.code, prof.name);
     copyText(url).then(function (ok) {
       var msg = ok ? '相性占いの招待リンクをコピーしました。' : '招待リンクをコピーできませんでした。';
       $('resultShareMsg').textContent = msg;
-      toast(msg);
+      toast(ok ? '相性招待リンクをコピーしました' : 'コピーできませんでした');
       play('tap');
     });
   });
@@ -1652,7 +1868,7 @@
     copyText(state.summary).then(function (ok) {
       var msg = ok ? '診断結果のテキストをコピーしました。' : 'コピーできませんでした。';
       $('resultShareMsg').textContent = msg;
-      toast(msg);
+      toast(ok ? '結果をコピーしました' : 'コピーできませんでした');
       play('tap');
     });
   });
@@ -1673,6 +1889,16 @@
       toast(ok ? '招待リンクをコピーしました' : 'コピーできませんでした');
       play('tap');
     });
+  });
+  $('shareCompatXBtn').addEventListener('click', function () {
+    if (!state.compatShareText) return;
+    play('tap');
+    openShareX(state.compatShareText, baseUrl());
+  });
+  $('shareCompatLineBtn').addEventListener('click', function () {
+    if (!state.compatShareText) return;
+    play('tap');
+    openShareLine(state.compatShareText, baseUrl());
   });
   $('copyCompatBtn').addEventListener('click', function () {
     if (!state.compatSummary) return;
@@ -1720,7 +1946,7 @@
   $('castDuatBtn').addEventListener('click', castDuat);
   $('resetDuatBtn').addEventListener('click', function () { play('tap'); resetDuat(); });
 
-  // 夢占い検索・モチーフタグ・絞り込み
+  // 夢占い
   $('dreamSearch').addEventListener('input', renderDreams);
   $('dreamClearBtn').addEventListener('click', function () {
     $('dreamSearch').value = '';
@@ -1745,7 +1971,7 @@
     renderDreams();
   });
 
-  // 護符づくり・リアルタイム名プレビュー・PNGプレビュー＆保存
+  // 護符づくり
   $('tName').addEventListener('input', updateLiveTalismanName);
   $('talismanBtn').addEventListener('click', runTalisman);
   $('saveTalismanImgBtn').addEventListener('click', function () {
@@ -1761,7 +1987,7 @@
     });
   });
 
-  // 図鑑の検索・全開閉
+  // 図鑑
   $('godSearch').addEventListener('input', function () { buildGods(this.value); });
   var godsAllOpen = false;
   $('godToggleAllBtn').addEventListener('click', function () {
@@ -1772,23 +1998,29 @@
     play('tap');
   });
 
-  // 招待URLで開かれた場合（およびハッシュ変更時）は相性占いへ自動遷移
-  function applyInviteFromUrl() {
+  // URLルート適用（結果再現URL #r=... / 相性招待URL #compat=...）
+  function applyUrlRoute() {
+    var shared = parseResultFromUrl();
+    if (shared) {
+      renderResult(shared.res, shared.profile, true);
+      show('s-result');
+      return;
+    }
     var inv = parseInviteFromUrl();
     if (inv) {
       state.invite = inv;
       show('s-compat');
     }
   }
-  applyInviteFromUrl();
-  window.addEventListener('hashchange', applyInviteFromUrl);
+  applyUrlRoute();
+  window.addEventListener('hashchange', applyUrlRoute);
 
-  // テスト用に公開
   window.__egypt = {
     toRoman: toRoman, toGlyphs: toGlyphs, nameCodes: nameCodes, nameBreakdown: nameBreakdown,
     computeType: computeType, compatibility: compatibility, relationOf: relationOf,
-    egyptDate: egyptDate, calendarReading: calendarReading, moonPhase: moonPhase,
-    festivalInfo: festivalInfo, dailyFortune: dailyFortune, buildInviteUrl: buildInviteUrl,
-    gl: gl, state: state
+    egyptDate: egyptDate, calendarReading: calendarReading, decanReading: decanReading,
+    moonPhase: moonPhase, festivalInfo: festivalInfo, dailyFortune: dailyFortune,
+    buildResultUrl: buildResultUrl, parseResultFromUrl: parseResultFromUrl,
+    buildInviteUrl: buildInviteUrl, gl: gl, state: state
   };
 })();
